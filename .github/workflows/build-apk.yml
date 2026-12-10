@@ -18,27 +18,26 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Generate Keystore
         run: |
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Toko Kelontong, OU=Dev, O=Toko, L=ID, S=ID, C=ID"
 
       - name: Create Bubblewrap Config & Build APK
         run: |
+          DOMAIN="reysukehiroo.github.io"
+          BASE="https://${DOMAIN}/tokokelontong"
           mkdir -p ~/.bubblewrap
           cat << EOF > ~/.bubblewrap/config.json
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_SDK_ROOT"
+            "androidSdkPath": "$ANDROID_HOME"
           }
           EOF
           mkdir twa && cd twa
           cat << EOF > twa-manifest.json
           {
             "packageId": "com.reysukehiroo.tokokelontong",
-            "host": "reysukehiroo.github.io",
+            "host": "${DOMAIN}",
             "name": "Toko Kelontong",
             "launcherName": "TokoKelontong",
             "display": "standalone",
@@ -51,8 +50,8 @@ jobs:
             "backgroundColor": "#ffffff",
             "enableNotifications": true,
             "startUrl": "/tokokelontong/",
-            "iconUrl": "https://github.io",
-            "maskableIconUrl": "https://github.io",
+            "iconUrl": "${BASE}/icons/icon-512.png",
+            "maskableIconUrl": "${BASE}/icons/icon-maskable-512.png",
             "splashScreenFadeOutDuration": 300,
             "signingKey": {
               "path": "../android.keystore",
@@ -62,7 +61,7 @@ jobs:
             "appVersionCode": 1,
             "shortcuts": [],
             "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "https://github.io",
+            "webManifestUrl": "${BASE}/manifest.webmanifest",
             "fallbackType": "customtabs",
             "features": {},
             "alphaDependencies": {
@@ -71,7 +70,7 @@ jobs:
             "enableSiteSettingsShortcut": true,
             "isChromeOSOnly": false,
             "isMetaQuest": false,
-            "fullScopeUrl": "https://github.io",
+            "fullScopeUrl": "${BASE}/",
             "minSdkVersion": 21,
             "orientation": "default",
             "fingerprints": [],
