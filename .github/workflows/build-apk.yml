@@ -18,38 +18,76 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Bubblewrap CLI
-        run: npm install -g @bubblewrap/cli
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Generate Keystore
         run: |
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Toko Kelontong, OU=Dev, O=Toko, L=ID, S=ID, C=ID"
 
-      - name: Init and Build TWA APK
+      - name: Create Bubblewrap Config & Build APK
         run: |
-          mkdir twa && cd twa
-          npx @bubblewrap/cli init --manifest="https://github.io" --directory="." << EOF
-          reysukehiroo.github.io
-          /tokokelontong/
-          Toko Kelontong
-          TokoKelontong
-          com.reysukehiroo.tokokelontong
-          1
-          1.0.0
-          #ffffff
-          #ffffff
-          https://github.io
-          https://github.io
-          no
-          no
-          ../android.keystore
-          android
-          123456
-          123456
+          mkdir -p ~/.bubblewrap
+          cat << EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_SDK_ROOT"
+          }
           EOF
-          npx @bubblewrap/cli build --skipPwaValidation
+          mkdir twa && cd twa
+          cat << EOF > twa-manifest.json
+          {
+            "packageId": "com.reysukehiroo.tokokelontong",
+            "host": "reysukehiroo.github.io",
+            "name": "Toko Kelontong",
+            "launcherName": "TokoKelontong",
+            "display": "standalone",
+            "themeColor": "#ffffff",
+            "themeColorDark": "#000000",
+            "navigationColor": "#ffffff",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#ffffff",
+            "navigationDividerColorDark": "#000000",
+            "backgroundColor": "#ffffff",
+            "enableNotifications": true,
+            "startUrl": "/tokokelontong/",
+            "iconUrl": "https://github.io",
+            "maskableIconUrl": "https://github.io",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "../android.keystore",
+              "alias": "android"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://github.io",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://github.io",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "appVersion": "1.0.0"
+          }
+          EOF
+          npx --yes @bubblewrap/cli update --skipVersionUpgrade
+          echo -e "123456\n123456" | npx --yes @bubblewrap/cli build --skipPwaValidation
 
       - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toko-Kelontong-APK
+          path: twa/*.apk
         uses: actions/upload-artifact@v4
         with:
           name: Toko-Kelontong-APK
