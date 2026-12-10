@@ -1,0 +1,56 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Generate Keystore
+        run: |
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Toko Kelontong, OU=Dev, O=Toko, L=ID, S=ID, C=ID"
+
+      - name: Init and Build TWA APK
+        run: |
+          mkdir twa && cd twa
+          npx @bubblewrap/cli init --manifest="https://github.io" --directory="." << EOF
+          reysukehiroo.github.io
+          /tokokelontong/
+          Toko Kelontong
+          TokoKelontong
+          com.reysukehiroo.tokokelontong
+          1
+          1.0.0
+          #ffffff
+          #ffffff
+          https://github.io
+          https://github.io
+          no
+          no
+          ../android.keystore
+          android
+          123456
+          123456
+          EOF
+          npx @bubblewrap/cli build --skipPwaValidation
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toko-Kelontong-APK
+          path: twa/*.apk
