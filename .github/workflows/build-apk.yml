@@ -18,6 +18,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'tools platform-tools platforms;android-35 build-tools;35.0.0'
+
       - name: Generate Keystore
         run: |
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Toko Kelontong, OU=Dev, O=Toko, L=ID, S=ID, C=ID"
@@ -26,7 +31,9 @@ jobs:
         run: |
           DOMAIN="reysukehiroo.github.io"
           BASE="https://${DOMAIN}/tokokelontong"
-          SDK_PATH="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDK_PATH="$ANDROID_HOME"
+          echo "SDK_PATH=$SDK_PATH"
+          ls -la "$SDK_PATH"
           mkdir -p ~/.bubblewrap
           cat << EOF > ~/.bubblewrap/config.json
           {
