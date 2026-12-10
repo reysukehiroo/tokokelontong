@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Toko Kelontong - Aplikasi Kasir Toko Retail Lokal</title>
+<meta name="claude:search" content="Aplikasi kasir (point of sale) untuk toko kelontong lokal dengan tampilan seperti aplikasi ponsel. Data tersimpan di perangkat. Ada akun pemilik dan kasir, transaksi dengan pencarian produk atau pindai barcode, pembayaran tunai atau QRIS dengan kembalian otomatis dan struk, pengelolaan produk dan kategori, pembelian dari supplier, peringatan stok minimum dan titik pesan ulang, laporan penjualan harian dan bulanan dalam PDF, serta cadangan data.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5C4D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Toko Kelontong"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EDF1EE;--card:#fff;--ink:#14291F;--mute:#60746B;--line:#E0E7E2;--pri:#0F5C4D;--onpri:#fff;--acc:#F5B914;--onacc:#14291F;--soft:#E3F0EA;--warnbg:#FFF3CD;--warnfg:#5C4400;--lowbg:#FDE0DE;--lowfg:#8C1D18;--sh:0 1px 2px rgba(20,41,31,.06),0 6px 18px rgba(20,41,31,.07);--t0bg:#DDF0E6;--t0fg:#0F5C4D;--t1bg:#DDEBF9;--t1fg:#1F5C99;--t2bg:#FBE9CF;--t2fg:#8A5300;--ease:cubic-bezier(.22,.9,.28,1);--spring:cubic-bezier(.3,1.2,.5,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1512;--card:#16231E;--ink:#E6EFEB;--mute:#94A9A0;--line:#25362E;--pri:#3DB89A;--onpri:#06231C;--soft:#1D3128;--warnbg:#3A3010;--warnfg:#F5DE8C;--lowbg:#4A1D1A;--lowfg:#FFB4AB;--sh:0 1px 2px rgba(0,0,0,.4);--t0bg:#1B3A2E;--t0fg:#7FE0C2;--t1bg:#1B3045;--t1fg:#8CC3F5;--t2bg:#43331A;--t2fg:#F2C77C}}
+:root[data-theme="dark"]{--bg:#0C1512;--card:#16231E;--ink:#E6EFEB;--mute:#94A9A0;--line:#25362E;--pri:#3DB89A;--onpri:#06231C;--soft:#1D3128;--warnbg:#3A3010;--warnfg:#F5DE8C;--lowbg:#4A1D1A;--lowfg:#FFB4AB;--sh:0 1px 2px rgba(0,0,0,.4);--t0bg:#1B3A2E;--t0fg:#7FE0C2;--t1bg:#1B3045;--t1fg:#8CC3F5;--t2bg:#43331A;--t2fg:#F2C77C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+button,.item,.chips button{touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;align-items:center;font-size:14px;-webkit-font-smoothing:antialiased;transition:background .4s}
+.phone{width:100%;max-width:400px;height:100%;max-height:820px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:500px){.phone{border:1px solid var(--line);border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,.2)}}
+header{background:var(--pri);color:var(--onpri);padding:14px 18px 18px;border-radius:0 0 26px 26px;position:relative;z-index:2;box-shadow:0 8px 24px rgba(15,92,77,.25);transition:background .4s}
+.htop{display:flex;justify-content:space-between;align-items:center}
+header small{opacity:.8;display:block;font-size:12px}
+header h1{font-size:19px;margin:1px 0 0;font-weight:800;letter-spacing:-.2px}
+header button{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:inherit;border-radius:16px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .25s,transform .25s var(--spring)}
+header button:hover{background:rgba(255,255,255,.24)}header button:active{transform:scale(.92)}
+.hstat{display:flex;gap:8px;margin-top:0;max-height:0;opacity:0;overflow:hidden;transform:translateY(-6px);transition:max-height .6s var(--ease),opacity .5s,margin .5s var(--ease),transform .6s var(--ease)}
+.hstat.on{max-height:60px;opacity:1;margin-top:12px;transform:none}
+.hstat div{flex:1;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px}
+.hstat small{font-size:11px}.hstat b{font-size:15px}
+main{flex:1;overflow-y:auto;padding:14px 14px 18px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);position:relative}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 0 8px;font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .35s var(--ease)}
+nav button:active svg{transform:scale(.85)}
+nav button.on{color:var(--pri)}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--spring)}
+nav button.on svg{transform:translateY(-2px) scale(1.12)}
+.ind{position:absolute;top:0;left:0;height:3px;width:calc(100% / var(--n,1));transition:transform .55s var(--spring)}
+.ind:after{content:"";display:block;width:34%;height:100%;margin:0 auto;background:var(--pri);border-radius:0 0 4px 4px}
+input,select{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px;transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .3s}
+input:focus,select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px var(--soft)}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px;font-weight:600}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh);transition:transform .35s var(--spring),box-shadow .35s var(--ease),border-color .3s}
+.item:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,41,31,.06),0 12px 26px rgba(20,41,31,.12)}.item:active{transform:scale(.95);transition-duration:.12s}
+.item b{font-size:13px;margin-top:6px;line-height:1.25}.item span{color:var(--mute);font-size:12px}
+.item .p{color:var(--pri);font-weight:800;font-size:14px;margin-top:4px}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:var(--b);color:var(--f)}
+.plus{position:absolute;right:10px;bottom:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px;line-height:1;transition:transform .45s var(--spring)}
+.item:hover .plus{transform:rotate(90deg) scale(1.1)}
+.cnt{position:absolute;right:10px;top:10px;min-width:22px;height:22px;border-radius:11px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;font-size:11px;font-weight:800;padding:0 6px;animation:pop .45s var(--spring)}
+.item:disabled{opacity:.45;cursor:not-allowed}
+.bump{animation:bump .5s var(--spring)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:var(--sh);transition:background .3s,border-color .3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}
+.row+.row{border-top:1px dashed var(--line)}
+.row small,.mute{color:var(--mute)}
+.row[data-e]{transition:background .25s var(--ease),padding .35s var(--ease),transform .2s;border-radius:10px}.row[data-e]:hover{background:var(--soft);padding-left:8px;padding-right:8px}.row[data-e]:active{transform:scale(.985)}
+.q{display:flex;align-items:center;gap:10px;font-weight:800}
+.q button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer;line-height:1;transition:transform .3s var(--spring),background .25s}
+.q button:active{transform:scale(.78);background:var(--soft)}
+.tot{font-size:22px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:14px;background:var(--pri);color:var(--onpri);cursor:pointer;margin-top:10px;transition:transform .35s var(--spring),filter .25s,opacity .35s,box-shadow .35s var(--ease),background .3s;box-shadow:0 6px 16px rgba(15,92,77,.22)}
+.btn:hover{filter:brightness(1.08);box-shadow:0 10px 22px rgba(15,92,77,.28)}.btn:active{transform:scale(.97);transition-duration:.1s}
+.btn.sec{background:var(--soft);color:var(--pri);box-shadow:none}.btn.del{background:var(--lowbg);color:var(--lowfg);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none;filter:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:7px 13px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--spring)}
+.chips button:active{transform:scale(.9)}
+.chips button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.kembali{color:var(--pri);font-weight:800;font-size:16px}
+.warn{background:var(--warnbg);color:var(--warnfg);border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:13px}
+.badge{font-size:11px;font-weight:800;border-radius:10px;padding:3px 9px;background:var(--soft);color:var(--pri);border:0;white-space:nowrap;transition:transform .3s var(--spring)}
+button.badge:active{transform:scale(.9)}
+.badge.low{background:var(--lowbg);color:var(--lowfg);animation:pulse 2.4s ease-in-out infinite}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--sh)}
+.stat div:first-child{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.stat small{opacity:.75;display:block;margin-bottom:2px}.stat b{font-size:17px;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:7px;height:120px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px 8px;margin:8px 0 28px;box-shadow:var(--sh)}
+.bars div{flex:1;background:var(--pri);border-radius:6px 6px 0 0;position:relative;min-height:4px;transform-origin:bottom;transition:height .7s var(--ease)}
+.bars div:last-child{background:var(--acc)}
+.bars span{position:absolute;bottom:-18px;left:-4px;right:-4px;text-align:center;font-size:10px;color:var(--mute)}
+h2{font-size:15px;margin:18px 0 6px}
+.empty{text-align:center;padding:10px 0 4px}
+.empty svg{width:54px;height:54px;fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:float 3.2s ease-in-out infinite}
+.modal{position:absolute;inset:0;background:rgba(8,18,14,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s var(--ease),visibility 0s linear .35s;z-index:5}
+.modal.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s var(--ease),visibility 0s}
+.sheet{background:var(--card);border-radius:22px;padding:16px;width:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;transform:translateY(28px) scale(.96);transition:transform .35s var(--ease)}
+.modal.on .sheet{animation:sheet .55s var(--spring) both}
+.okc{display:block;margin:0 auto 8px;width:54px;height:54px}
+.okc circle{fill:var(--soft);stroke:var(--pri);stroke-width:2;stroke-dasharray:152;stroke-dashoffset:152;animation:draw .7s .1s ease forwards}
+.okc path{fill:none;stroke:var(--pri);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .45s .6s ease forwards}
+.struk{background:#fff;color:#222;border-radius:8px;padding:16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;animation:print 1.1s .5s var(--ease) both;border:1px solid #ddd}
+.struk hr{border:0;border-top:1px dashed #999}.struk .r{display:flex;justify-content:space-between}
+#pq{display:flex;line-height:0}
+.stt{display:inline-flex;align-items:center;gap:8px;background:var(--warnbg);color:var(--warnfg);font-weight:800;font-size:12px;border-radius:12px;padding:6px 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25;transform:scale(.7)}}
+.mt{border-radius:12px;padding:10px;font-size:12px}.mt b{display:block;font-size:13px;margin-top:2px}
+.mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.qrc{position:relative;padding:16px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(15,92,77,.22);width:fit-content;margin:8px auto 6px;overflow:hidden;animation:pop .6s var(--spring)}
+.qk{position:absolute;width:18px;height:18px;border:3px solid #2FB57F}
+.qk.a{top:3px;left:3px;border-right:0;border-bottom:0;border-top-left-radius:9px}.qk.b{top:3px;right:3px;border-left:0;border-bottom:0;border-top-right-radius:9px}
+.qk.c{bottom:3px;left:3px;border-right:0;border-top:0;border-bottom-left-radius:9px}.qk.d{bottom:3px;right:3px;border-left:0;border-top:0;border-bottom-right-radius:9px}
+.qlg{position:absolute;left:50%;top:50%;width:36px;height:36px;transform:translate(-50%,-50%);background:#fff;border-radius:10px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}.qlg svg{width:28px;height:28px}
+.qscan{position:absolute;left:14px;right:14px;height:2px;background:#2FB57F;box-shadow:0 0 10px #2FB57F;top:16px;animation:qs 2.4s ease-in-out 1.8s infinite alternate}
+@keyframes qs{to{top:calc(100% - 18px)}}
+.struk{position:relative;margin-bottom:10px}
+.struk:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(135deg,#fff 50%,transparent 50%),linear-gradient(225deg,#fff 50%,transparent 50%);background-size:10px 10px}
+.scan{height:150px;border-radius:14px;background:#0b1512;position:relative;overflow:hidden;margin-bottom:10px}
+.scan:before{content:"";position:absolute;inset:26px 40px;border:2px solid var(--acc);border-radius:12px}
+.scan:after{content:"";position:absolute;left:44px;right:44px;height:2px;background:var(--acc);top:34px;box-shadow:0 0 12px var(--acc);animation:ln 1.6s ease-in-out infinite alternate}
+.login{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.logo{width:84px;height:84px;border-radius:26px;background:var(--card);display:grid;place-items:center;margin-bottom:16px;box-shadow:0 14px 34px rgba(15,92,77,.2)}
+.logo svg{width:60px;height:60px}
+.hl{width:42px;height:42px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}.hl svg{width:32px;height:32px}
+.ph{width:100%;height:80px;border-radius:12px;background:var(--b);display:grid;place-items:center;overflow:hidden;font-style:normal}.ph svg{width:54px;height:54px;transition:transform .5s var(--spring)}.ph img,.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av{overflow:hidden}.av svg{width:26px;height:26px}
+.item:hover .ph svg{transform:scale(1.12) rotate(-5deg)}
+.login h2{font-size:24px;margin:0 0 4px;letter-spacing:-.4px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,16px) scale(.96);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:12px;font-weight:600;opacity:0;transition:opacity .35s var(--ease),transform .5s var(--spring);pointer-events:none;text-align:center;max-width:90%;z-index:6}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+main.enter>*{animation:rise .65s var(--ease) both}
+main.enter.dr>*{animation-name:riseR}
+main.enter.dl>*{animation-name:riseL}
+main.enter>*:nth-child(2){animation-delay:.05s}main.enter>*:nth-child(3){animation-delay:.1s}main.enter>*:nth-child(4){animation-delay:.15s}main.enter>*:nth-child(5){animation-delay:.2s}main.enter>*:nth-child(n+6){animation-delay:.25s}
+main.enter .item{animation:rise .6s var(--ease) both;animation-delay:calc(var(--k,0) * 45ms + 100ms)}
+main.enter .bars div{animation:grow .9s var(--ease) both}
+main.enter .stat div{animation:rise .6s var(--ease) both;animation-delay:calc(var(--k,0) * 70ms)}
+.pop{animation:pop .5s var(--spring)}
+.splash{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .7s var(--ease),visibility .7s,transform .8s var(--ease)}
+.splash.out{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.04)}
+.splash .c{position:absolute;border-radius:50%;opacity:0;transform:scale(.6);transition:opacity 1.1s,transform 1.6s var(--ease)}
+.c1{width:270px;height:270px;background:var(--t0bg);left:-95px;top:-85px}
+.c2{width:230px;height:230px;background:rgba(245,185,20,.28);right:-105px;top:52%}
+.c3{width:310px;height:310px;background:var(--t0bg);left:18%;bottom:-160px}
+.splash.s2 .c{opacity:1;transform:none}
+.grp{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:0 34px;transform:translateY(74px);transition:transform 1s var(--ease)}
+.s2 .grp{transform:none}
+.lg{width:116px;height:116px;border-radius:34px;display:grid;place-items:center;background:transparent;transition:background .7s,box-shadow .7s}
+.s2 .lg{background:var(--card);box-shadow:0 16px 40px rgba(15,92,77,.2)}
+.lg svg{width:86px;height:86px;opacity:0;transform:scale(1.55);transition:transform 1s var(--ease),opacity .7s}
+.s1 .lg svg{opacity:1}.s2 .lg svg{transform:scale(1)}
+.tx{opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.s2 .tx{opacity:1;transform:none}
+.sp-t{font-size:25px;font-weight:800;color:var(--pri);letter-spacing:.6px;margin:24px 0 4px;text-align:center}
+.sp-s{color:var(--mute);font-size:13px;text-align:center}
+.ld{width:100%;margin-top:40px;background:var(--card);border-radius:18px;padding:13px 15px;box-shadow:var(--sh)}
+.ld div{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:9px;font-weight:600}
+.ld b{color:var(--pri)}
+.trk{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.trk i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),#2FB57F,var(--pri));background-size:200% 100%;animation:shine 1.4s linear infinite;border-radius:3px}
+@keyframes shine{to{background-position:-200% 0}}
+.login .logo{animation:float 4s ease-in-out infinite}
+.hb{display:flex;gap:6px;align-items:center}
+header button.ib{width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fly{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--acc);box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:4;pointer-events:none}
+.sk{border-radius:16px;background:linear-gradient(90deg,var(--line) 25%,var(--soft) 50%,var(--line) 75%);background-size:200% 100%;animation:shine 1.2s linear infinite}
+.bars div{cursor:pointer}
+.bars div:after{content:attr(data-v);position:absolute;top:-24px;left:50%;transform:translate(-50%,4px);background:var(--ink);color:var(--bg);font-size:10px;font-weight:700;padding:3px 7px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--spring);z-index:2}
+.bars div.sel:after{opacity:1;transform:translate(-50%,0)}
+.bars div.sel{filter:brightness(1.15)}
+[data-cr]{will-change:transform}
+.toast.act{pointer-events:auto}
+.ta{border:0;background:var(--acc);color:var(--onacc);border-radius:12px;padding:3px 11px;margin-left:10px;font:inherit;font-weight:800;font-size:12px;cursor:pointer;transition:transform .3s var(--spring)}.ta:active{transform:scale(.88)}
+.dec{animation:flash 1.3s var(--ease)}
+@keyframes flash{0%,35%{color:var(--lowfg);transform:scale(1.4)}100%{transform:scale(1)}}
+.fab{position:sticky;bottom:6px;display:block;width:fit-content;margin:10px auto 0;border:0;border-radius:22px;padding:11px 18px;background:var(--acc);color:var(--onacc);font:inherit;font-weight:800;font-size:13px;box-shadow:0 10px 24px rgba(0,0,0,.25);cursor:pointer;z-index:3;transition:transform .5s var(--spring),opacity .3s}
+.fab:active{transform:scale(.93)}
+.fab.hide{opacity:0;transform:translateY(24px);pointer-events:none}
+.btn{position:relative;overflow:hidden}.item{overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:scale(0);animation:rip .65s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.cfw{position:absolute;left:50%;top:26%;width:0;height:0;pointer-events:none;z-index:7}
+.cfw i{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0;animation:cf 1.5s var(--ease) forwards}
+@keyframes cf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 280px)) rotate(var(--r))}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes riseR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes riseL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(.93)}70%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes sheet{from{opacity:0;transform:translateY(44px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-10px)}to{clip-path:inset(0 0 -12px 0);transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(179,38,30,.14)}}
+.scan:before,.scan:after{z-index:1}
+textarea{font-family:inherit}
+@keyframes ln{to{top:112px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<style id="up">
+:root{--grad:linear-gradient(135deg,#0A4237 0%,#0F6B58 55%,#1A8F74 100%)}
+header{background:var(--grad);padding:16px 18px 20px;border-radius:0 0 34px 34px;box-shadow:0 16px 36px rgba(10,66,55,.34)}
+header:before{content:"";position:absolute;right:-70px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,185,20,.38),transparent 65%);pointer-events:none}
+header>*{position:relative}header h1{font-size:21px;letter-spacing:-.4px}
+.hstat{gap:8px}.hstat.on{max-height:80px}
+.hstat div{background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:9px 11px}
+.hstat small{font-size:10.5px;white-space:nowrap}.hstat b{font-size:15px;letter-spacing:-.2px}
+main{padding:16px 14px 20px}
+#q,#qp{border-radius:16px;padding:13px 14px 13px 42px;box-shadow:var(--sh);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238AA096' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center/18px}
+.btn.sec#scan{background:linear-gradient(135deg,#14291F,#0F5C4D);color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(15,92,77,.3)}
+#scan:before{content:"";display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M7 12h10'/%3E%3C/svg%3E") center/contain no-repeat}
+.item{border-radius:22px;border-color:transparent;box-shadow:0 1px 2px rgba(20,41,31,.05),0 10px 24px rgba(20,41,31,.09)}
+.item .p{display:inline-block;align-self:flex-start;background:var(--soft);padding:3px 10px;border-radius:10px;font-size:13px}
+.plus{box-shadow:0 5px 12px rgba(245,185,20,.5)}
+.card{border-radius:22px;padding:16px;border-color:transparent;box-shadow:0 1px 2px rgba(20,41,31,.05),0 12px 28px rgba(20,41,31,.08)}
+.btn{border-radius:16px;padding:15px;background:var(--grad);box-shadow:0 10px 22px rgba(15,92,77,.28)}
+.chips button.on{background:var(--grad);border-color:transparent;box-shadow:0 6px 14px rgba(15,92,77,.3)}
+.stat div:first-child{background:var(--grad);border-color:transparent}
+h2{font-size:16px;letter-spacing:-.2px}.tot{font-size:27px}
+.sheet{border-radius:28px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+nav{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,41,31,.18);overflow:hidden;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav button{margin:5px 3px;padding:8px 0 6px;border-radius:20px}nav button.on{background:var(--soft)}.ind{display:none}
+.qris{background:#fff;color:#111;border-radius:24px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.2);text-align:center;margin:12px 0 0}
+.qris .qh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#C8102E,#E8382F);color:#fff;padding:13px 18px}
+.qris .qh b{font-size:21px;font-weight:800;letter-spacing:2px}.qris .qh span{font-size:12px;font-weight:700;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qris .qrc{box-shadow:none;margin:16px auto 6px;padding:12px;border:1.5px dashed #d5dcd8;border-radius:18px}
+.qris .qa{font-size:27px;font-weight:800;letter-spacing:-.5px;margin-top:4px}
+.qris small{display:block;color:#5a6b63;padding:2px 18px 16px;font-size:11.5px}
+.mts{grid-template-columns:1fr 1fr}
+</style>
+<script>
+/* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php). QR Code is a registered trademark of DENSO WAVE INCORPORATED. */
+var QRLIB=(function(){var defs={'QRErrorCorrectLevel':function(module,require){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+'QRPolynomial':function(module,require){var QRMath = require('QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+'QRMaskPattern':function(module,require){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+'QRMode':function(module,require){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+'QRUtil':function(module,require){var QRMode = require('QRMode');
+var QRPolynomial = require('QRPolynomial');
+var QRMath = require('QRMath');
+var QRMaskPattern = require('QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+'QRMath':function(module,require){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+'QR8bitByte':function(module,require){var QRMode = require('QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+'index':function(module,require){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('QR8bitByte');
+var QRUtil = require('QRUtil');
+var QRPolynomial = require('QRPolynomial');
+var QRRSBlock = require('QRRSBlock');
+var QRBitBuffer = require('QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+},
+'QRBitBuffer':function(module,require){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+'QRRSBlock':function(module,require){var QRErrorCorrectLevel = require('QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+}},cache={};function req(n){if(cache[n])return cache[n].exports;var m={exports:{}};cache[n]=m;defs[n](m,req);return m.exports}return {QR:req('index'),ECL:req('QRErrorCorrectLevel')}})();
+</script>
+<style id="lg">
+.phone.lgn header,.phone.lgn nav{display:none}
+.phone.lgn main{padding:0;overflow-x:hidden;background:#04201A}
+.lgw{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:22px 18px;overflow:hidden;background:linear-gradient(160deg,#04201A 0%,#0A4237 45%,#0F6B58 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(8px);pointer-events:none}
+.b1{width:260px;height:260px;left:-80px;top:-60px;background:radial-gradient(circle at 30% 30%,#F9D04A,#F5B914 45%,rgba(245,185,20,0) 70%);animation:fl1 14s ease-in-out infinite alternate}
+.b2{width:300px;height:300px;right:-110px;top:30%;background:radial-gradient(circle at 40% 40%,#3DE0B5,#1A8F74 50%,rgba(26,143,116,0) 72%);animation:fl2 17s ease-in-out infinite alternate}
+.b3{width:220px;height:220px;left:10%;bottom:-70px;background:radial-gradient(circle at 50% 50%,#7CF2D0,#2FB57F 50%,rgba(47,181,127,0) 72%);animation:fl3 12s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(70px,90px) scale(1.15)}}@keyframes fl2{to{transform:translate(-80px,-60px) scale(.9)}}@keyframes fl3{to{transform:translate(90px,-50px) scale(1.2)}}
+.gcard{position:relative;z-index:1;width:100%;padding:26px 22px 20px;border-radius:34px;color:#fff;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.38);box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1.5px 0 rgba(255,255,255,.14),inset 1.5px 0 0 rgba(255,255,255,.25),inset -1.5px 0 0 rgba(255,255,255,.1);animation:gin .8s var(--spring) both}
+@keyframes gin{from{opacity:0;transform:translateY(24px) scale(.95)}}
+.sheen{position:absolute;inset:-50% -20%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-60%);animation:sh 6s ease-in-out infinite;pointer-events:none}
+@keyframes sh{0%,55%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+.gcard>*:not(.sheen){position:relative}
+.glogo{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;margin:0 0 14px;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 1px 0 #fff;animation:float 4s ease-in-out infinite}
+.glogo svg{width:54px;height:54px}
+.gcard h2{font-size:27px;margin:0 0 2px;letter-spacing:-.6px;color:#fff}
+.gcard p{margin:0 0 16px;color:rgba(255,255,255,.78);font-size:13px}
+.gcard label{color:rgba(255,255,255,.85);margin-top:6px}
+.gf{position:relative;margin-bottom:10px}
+.gf>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.gf input,.gf select{margin:0;padding:14px 46px 14px 44px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 18px rgba(0,0,0,.08)}
+.gf select{padding-left:16px}.gf select option{color:#14291F}
+.gf input::placeholder{color:rgba(255,255,255,.55)}
+.gf input:focus,.gf select:focus{background:rgba(255,255,255,.22);border-color:#F9D04A;box-shadow:0 0 0 4px rgba(249,208,74,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:14px;background:transparent;display:grid;place-items:center;cursor:pointer}
+.eye svg{width:19px;height:19px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gbtn{width:100%;margin-top:10px;border:0;border-radius:20px;padding:16px;font:inherit;font-weight:800;font-size:15px;color:#14291F;cursor:pointer;background:linear-gradient(135deg,#FBDD6B,#F5B914);box-shadow:0 12px 26px rgba(245,185,20,.4),inset 0 1.5px 0 rgba(255,255,255,.7);transition:transform .35s var(--spring),filter .25s}
+.gbtn:active{transform:scale(.97)}.gbtn:hover{filter:brightness(1.05)}
+.gpills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.gpills span{font-size:11px;font-weight:700;padding:5px 11px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.9)}
+.lseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);margin-bottom:16px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.lseg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:16px;background:linear-gradient(135deg,#FBDD6B,#F5B914);box-shadow:0 6px 14px rgba(245,185,20,.35);transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.lseg.k i{transform:translateX(calc(100% + 4px))}
+.lseg button{position:relative;z-index:1;border:0;background:none;color:rgba(255,255,255,.88);font:inherit;font-weight:700;font-size:13px;padding:11px 6px;border-radius:16px;cursor:pointer;display:flex;gap:7px;align-items:center;justify-content:center;transition:color .3s}
+.lseg button.on{color:#14291F}
+.lseg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lbody.anim{overflow:hidden;padding:6px;margin:-6px;will-change:transform,opacity,height}
+.glink{display:block;width:100%;margin-top:12px;background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;padding:8px;cursor:pointer;text-align:center}.glink b{color:#FBDD6B}
+.lhint{font-size:12px;color:#FBDD6B;margin:2px 2px 8px;min-height:0}.lhint:empty{display:none}
+.ginst{width:100%;margin-top:12px;padding:11px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.gcard.shake{animation:shk .45s}@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){.blob,.sheen,.glogo{animation:none}}
+</style>
+<style id="sm">
+.nw{animation:nw .5s var(--ease) backwards}
+@keyframes nw{from{opacity:0;transform:translateY(10px) scale(.98)}}
+main.leave{opacity:0;transform:translateX(var(--lx,-12px));transition:opacity .16s ease,transform .16s ease}
+nav button{position:relative;z-index:1}
+nav button.on{background:none}
+nav button{transition:color .4s var(--ease)}
+.ind{display:block!important;position:absolute;top:5px;bottom:5px;left:calc(100% / var(--n,1) * var(--i,0) + 3px);width:calc(100% / var(--n,1) - 6px);height:auto;border-radius:20px;background:var(--soft);transition:left .55s var(--ease);z-index:0}
+.ind:after{display:none!important}
+.modal.on .sheet.sw{animation:swp .35s var(--ease) both}
+@keyframes swp{from{opacity:0;transform:translateY(8px)}}
+header.hin{animation:hin .75s var(--ease) both}
+nav.nin{animation:nin .75s var(--ease) both}
+@keyframes hin{from{transform:translateY(-40%);opacity:0}}
+@keyframes nin{from{transform:translateY(100%);opacity:0}}
+.row[data-sp]{transition:background .25s var(--ease),padding .35s var(--ease);border-radius:10px}.row[data-sp]:hover{background:var(--soft);padding-left:8px;padding-right:8px}
+html[data-fs="1"] main{zoom:1.12}
+@media(min-width:760px){.phone{max-width:560px}.grid{grid-template-columns:repeat(3,1fr)}}
+.chips button,.badge,.q button,.btn{will-change:transform}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="htop"><div style="display:flex;gap:11px;align-items:center"><span class="hl" id="hl"></span><div><small id="hi">Selamat datang</small><h1 id="sn">Toko Kelontong</h1></div></div><div class="hb"><button class="ib" id="snd" aria-label="Suara"></button><button class="ib" id="thm" aria-label="Tema"></button><button class="ib" id="acc" aria-label="Akun saya" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg></button><button id="out" style="display:none">Keluar</button></div></div>
+    <div class="hstat" id="hs"></div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div class="modal" id="modal"></div>
+  <div class="toast" id="toast"></div>
+  <div class="splash" id="sp" role="status" aria-label="Memuat sistem">
+    <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i>
+    <div class="grp">
+      <div class="lg"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M36 36v-6a12 12 0 0124 0v6" fill="none" stroke="#2FB57F" stroke-width="7" stroke-linecap="round"/><path d="M18 36h56l-5 40a8 8 0 01-8 7H31a8 8 0 01-8-7z" fill="#2FB57F"/><path d="M54 58a4 4 0 014-4h22a4 4 0 014 4v32l-5-3-5 3-5-3-5 3-5-3-5 3z" fill="#F5B914" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="64" cy="66" r="1.9" fill="#8A5300"/><circle cx="74" cy="66" r="1.9" fill="#8A5300"/><path d="M63 72q6 6 12 0" fill="none" stroke="#8A5300" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="sp-t tx" style="transition-delay:.35s">TOKO KELONTONG</div>
+      <div class="sp-s tx" style="transition-delay:.5s">Aplikasi Kasir Toko Retail Lokal</div>
+      <div class="ld tx" style="transition-delay:.7s"><div><span id="sp-lab">Memuat sistem...</span><b id="sp-pct">0%</b></div><div class="trk" style="display:block;margin:0"><i id="sp-bar"></i></div></div>
+    </div>
+  </div>
+</div>
+<script>
+var K=["Sembako","Minuman","Kebutuhan rumah"],SP=[];
+var DEMO=[
+{c:"8991001001",n:"Beras 5 kg",k:0,b:62000,h:68000,s:24,m:8,d:3},
+{c:"8991001002",n:"Minyak goreng 1 L",k:0,b:16800,h:18500,s:6,m:10,d:5},
+{c:"8991001003",n:"Gula pasir 1 kg",k:0,b:15900,h:17500,s:18,m:8,d:4},
+{c:"8991001004",n:"Telur 1 kg",k:0,b:26500,h:29000,s:12,m:6,d:6},
+{c:"8991001005",n:"Mi instan",k:0,b:3000,h:3500,s:90,m:30,d:20},
+{c:"8991001006",n:"Kopi sachet",k:1,b:1600,h:2000,s:7,m:20,d:15},
+{c:"8991001007",n:"Teh celup",k:1,b:6400,h:7500,s:15,m:6,d:2},
+{c:"8991001008",n:"Air mineral 600 ml",k:1,b:2700,h:3500,s:48,m:24,d:18},
+{c:"8991001009",n:"Sabun mandi",k:2,b:3700,h:4500,s:30,m:10,d:4},
+{c:"8991001010",n:"Deterjen 800 g",k:2,b:14500,h:17000,s:9,m:5,d:2}
+];
+var U=[];
+var P=[],S={name:"Toko Kelontong"},SK="toko_kelontong_v1",SS="toko_kelontong_sesi",svt=null,warned=false;
+var lrole="pemilik",LR="toko_kelontong_peran",_dip=null;try{lrole=localStorage.getItem(LR)=="kasir"?"kasir":"pemilik"}catch(e){}
+function lcopy(){return lrole=="kasir"?{h:"Login kasir",s:"Masuk untuk melayani transaksi di "+S.name}:{h:"Selamat datang",s:"Masuk sebagai pemilik ke "+S.name}}
+function lseg(){var u='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>',k='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h4"/></svg>';
+ return '<div class="lseg'+(lrole=="kasir"?" k":"")+'" role="tablist" aria-label="Masuk sebagai"><i></i><button type="button" role="tab" data-lr="pemilik" class="'+(lrole=="pemilik"?"on":"")+'" aria-selected="'+(lrole=="pemilik")+'">'+u+'Pemilik</button><button type="button" role="tab" data-lr="kasir" class="'+(lrole=="kasir"?"on":"")+'" aria-selected="'+(lrole=="kasir")+'">'+k+'Kasir</button></div>'}
+function lhint(){var h=$("lhint");if(!h)return;h.textContent=lrole=="kasir"&&!U.some(function(x){return x.r=="kasir"})?"Belum ada akun kasir. Minta pemilik membuatnya di menu Pengguna.":""}
+var lmode="masuk",lbusy=false,LUI='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>';
+function lform(){var kas=lrole=="kasir",c=lcopy();
+ if(kas&&lmode=="daftar")return '<h2 id="lh">Daftar kasir</h2><p id="lsub">Buat akun kasir sendiri untuk '+esc(S.name)+'</p><label>Nama</label>'+tf("rn","Nama lengkap",LUI,'autocomplete="name"')+'<label>Username</label>'+tf("lu","Username",LUI,'autocapitalize="none" autocomplete="username"')+'<label>Kata sandi</label>'+pwf("lp","Minimal 6 karakter","new-password")+'<label>Ulangi kata sandi</label>'+pwf("lp2","Ketik ulang kata sandi","new-password")+'<button class="gbtn" id="go">Buat akun kasir</button><button type="button" class="glink" data-lm="masuk">Sudah punya akun? <b>Masuk</b></button>';
+ return '<h2 id="lh">'+c.h+'</h2><p id="lsub">'+esc(c.s)+'</p><label>Username</label>'+tf("lu","Username",LUI,'autocapitalize="none" autocomplete="username"')+'<label>Kata sandi</label>'+pwf("lp","Kata sandi","current-password")+'<button class="gbtn" id="go">Masuk</button>'+(kas?'<button type="button" class="glink" data-lm="daftar">Belum punya akun? <b>Daftar sebagai kasir</b></button>':"")}
+function lgo(){if(lrole=="kasir"&&lmode=="daftar")doReg();else doLogin()}
+function doReg(){var n=$("rn").value.trim().replace(/[<>"]/g,""),u=$("lu").value.trim().toLowerCase(),p=$("lp").value,p2=$("lp2").value;
+ if(!n||!u||/\s/.test(u)||p.length<6){toast("Isi nama, username tanpa spasi, dan sandi min. 6 karakter");buzz(40);shk();return}
+ if(p!==p2){toast("Kata sandi dan ulangannya tidak sama");buzz(40);shk();return}
+ if(U.some(function(x){return x.u==u})){toast("Username sudah dipakai");buzz(40);shk();return}
+ H(u+"|"+p).then(function(h){var a={n:n,u:u,r:"kasir",h:h};U.push(a);toast("Akun kasir dibuat. Selamat bekerja, "+n);enter(a)})}
+function lwire(){var g=$("go");if(g)g.onclick=lgo;
+ document.querySelectorAll("[data-eye]").forEach(function(b){b.onclick=function(){var i=$(b.dataset.eye);i.type=i.type=="password"?"text":"password"}});
+ var l=$("lp2")||$("lp");if(l)l.onkeydown=function(e){if(e.key=="Enter")lgo()};
+ document.querySelectorAll("[data-lm]").forEach(function(b){b.onclick=function(){var m=b.dataset.lm;lswap(m=="daftar"?1:-1,function(){lmode=m})}})}
+function lswap(dir,fn){var b=$("lbody");if(!b||lbusy)return;
+ if(RM){fn();b.innerHTML=lform();lwire();return}
+ lbusy=true;var h0=b.offsetHeight;b.classList.add("anim");b.style.height=h0+"px";
+ b.style.transition="transform .2s cubic-bezier(.5,0,1,1),opacity .2s";b.style.transform="translateX("+(-dir*34)+"px)";b.style.opacity="0";
+ setTimeout(function(){fn();b.style.height="auto";b.innerHTML=lform();var h1=b.offsetHeight;b.style.height=h0+"px";
+  b.style.transition="none";b.style.transform="translateX("+(dir*34)+"px)";void b.offsetWidth;
+  b.style.transition="transform .45s cubic-bezier(.22,1,.36,1),opacity .35s,height .45s cubic-bezier(.32,.72,0,1)";b.style.transform="";b.style.opacity="1";b.style.height=h1+"px";lwire();
+  setTimeout(function(){b.classList.remove("anim");b.style.cssText="";lbusy=false},470)},200)}
+function lset(r){if(r==lrole||lbusy)return;var dir=r=="kasir"?1:-1;try{localStorage.setItem(LR,r)}catch(e){}
+ var g=document.querySelector(".lseg");g.classList.toggle("k",r=="kasir");document.querySelectorAll("[data-lr]").forEach(function(x){var on=x.dataset.lr==r;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
+ buzz(8);lswap(dir,function(){lrole=r;lmode="masuk"})}
+function lbind(){document.querySelectorAll("[data-lr]").forEach(function(b){b.onclick=function(){lset(b.dataset.lr)}});
+ var c=document.querySelector(".gcard"),sx=null,sy=0;
+ if(c){c.addEventListener("touchstart",function(e){var t=e.target;if(t.closest&&t.closest("input,select,.lseg"))return sx=null;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  c.addEventListener("touchend",function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)lset(dx<0?"kasir":"pemilik")},{passive:true})}
+ var ib=$("inst");if(ib){ib.style.display=_dip?"block":"none";ib.onclick=function(){if(!_dip)return;_dip.prompt();_dip.userChoice.then(function(){_dip=null;ib.style.display="none"})}}
+ lwire()}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();_dip=e;var ib=$("inst");if(ib)ib.style.display="block"});
+window.addEventListener("appinstalled",function(){_dip=null;var ib=$("inst");if(ib)ib.style.display="none"});
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function save(){try{localStorage.setItem(SK,JSON.stringify({S:S,P:P,U:U,C:C,SP:SP,K:K,sales:sales,buys:buys,tops:tops,seq:seq}))}catch(e){if(!warned){warned=true;toast("Penyimpanan perangkat tidak tersedia. Data bisa hilang saat ditutup.")}}}
+function sv(){clearTimeout(svt);svt=setTimeout(save,250)}
+function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"null");if(d){S=d.S||S;P=d.P||[];U=d.U||[];C=d.C||C;SP=d.SP||SP;K=d.K||K;sales=d.sales||[];buys=d.buys||[];tops=d.tops||[];seq=d.seq||0}var ss=localStorage.getItem(SS);me=U.filter(function(u){return u.u==ss})[0]||null}catch(e){}}
+function dk(t){var d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
+function isT(x){return dk(x.ts||0)==dk(Date.now())}
+function ts(){return sales.filter(isT)}
+function isM(x){var a=new Date(x.ts||0),b=new Date();return a.getMonth()==b.getMonth()&&a.getFullYear()==b.getFullYear()}
+function H(x){try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode("tk|"+x)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(y){return ("0"+y.toString(16)).slice(-2)}).join("")})}catch(e){return Promise.resolve("p|"+x)}}
+function copyTxt(t){var ok=function(){toast("Disalin ke papan klip")};try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Gagal menyalin. Salin manual dari kotak teks.")}a.remove()}}
+function iso(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function qrSvg(t,px){var q=null;for(var v=1;v<=40;v++){try{q=new QRLIB.QR(v,QRLIB.ECL.M);q.addData(t);q.make();break}catch(e){q=null}}if(!q)return "";var n=q.getModuleCount(),d="",r,c;for(r=0;r<n;r++)for(c=0;c<n;c++)if(q.isDark(r,c))d+="M"+c+" "+r+"h1v1h-1z";return '<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges" role="img" aria-label="Kode QR pembayaran"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="#fff"/><path d="'+d+'" fill="#111"/></svg>'}
+function crc16(t){var c=65535;for(var i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&32768)?((c<<1)^4129):(c<<1);c&=65535}return ("0000"+c.toString(16).toUpperCase()).slice(-4)}
+function qrisDyn(b,amt){var i=0,tl=[];while(i+4<=b.length){var id=b.substr(i,2),l=+b.substr(i+2,2);if(isNaN(l)||i+4+l>b.length)return null;tl.push([id,b.substr(i+4,l)]);i+=4+l}
+ tl=tl.filter(function(x){return x[0]!="63"&&x[0]!="54"});tl.forEach(function(x){if(x[0]=="01")x[1]="12"});
+ var a=String(amt),at="54"+("0"+a.length).slice(-2)+a,o="",ins=false;
+ tl.forEach(function(x){if(!ins&&+x[0]>54){o+=at;ins=true}o+=x[0]+("0"+x[1].length).slice(-2)+x[1]});if(!ins)o+=at;
+ o+="6304";return o+crc16(o)}
+function qform(){openM('<b>QRIS toko</b><p class="mute" style="font-size:12px;margin:6px 0">Pindai stiker QRIS toko Anda dengan aplikasi pembaca QR, lalu tempel teks hasilnya (diawali 000201). Aplikasi menambahkan nominal otomatis pada tiap transaksi.</p><textarea id="qt" rows="5" style="width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px;font-size:11px">'+esc(S.qris||"")+'</textarea><button class="btn" id="qsv">Simpan</button><button class="btn sec" id="qcl">Batal</button>');
+ $("qcl").onclick=closeM;$("qsv").onclick=function(){var v=$("qt").value.trim();if(!v){delete S.qris;closeM();toast("QRIS dihapus");render();return}
+  var ok=v.indexOf("000201")==0&&v.slice(-8,-4)=="6304"&&crc16(v.slice(0,-4))==v.slice(-4).toUpperCase()&&qrisDyn(v,1000);if(!ok){toast("Kode QRIS tidak valid. Pastikan teksnya utuh.");return}S.qris=v;closeM();toast("QRIS toko disimpan");render()}}
+var qp="",LT=function(){return S.lt==null?2:S.lt};
+function lapTxt(){var cur=sales.filter(inR),tot=0,u=0,it=0,agg={},f=function(t){return new Date(t).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"})};
+ cur.forEach(function(x){tot+=x.t;u+=x.u;it+=x.q;x.d.forEach(function(d){agg[d.n]=(agg[d.n]||0)+d.q})});
+ return [S.name+" - Laporan Penjualan "+rng,"Periode: "+rLabel(),"Dicetak: "+f(Date.now()),"","Total penjualan: "+rp(tot),"Jumlah transaksi: "+cur.length,"Barang terjual: "+it,"Estimasi keuntungan: "+rp(u),"","Produk terjual:"].concat(Object.keys(agg).map(function(n){return "- "+n+" x"+agg[n]})).concat(["","Riwayat transaksi:"]).concat(cur.map(function(x){return x.no+" | "+f(x.ts)+" | "+rp(x.t)}))}
+function mkPdf(lines){var per=46,pg=[];lines=lines.map(function(l){return l.replace(/[^\x20-\x7e]/g," ").slice(0,92)});for(var i=0;i<lines.length;i+=per)pg.push(lines.slice(i,i+per));if(!pg.length)pg=[[""]];
+ var o=[];o[1]="<</Type/Catalog/Pages 2 0 R>>";o[2]="<</Type/Pages/Kids["+pg.map(function(_,i){return (4+i*2)+" 0 R"}).join(" ")+"]/Count "+pg.length+">>";o[3]="<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>";
+ pg.forEach(function(p,i){var c="BT /F1 11 Tf 14 TL 50 800 Td\n"+p.map(function(l){return "("+l.replace(/([\\()])/g,"\\$1")+") Tj T*"}).join("\n")+"\nET";o[4+i*2]="<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents "+(5+i*2)+" 0 R>>";o[5+i*2]="<</Length "+c.length+">>\nstream\n"+c+"\nendstream"});
+ var out="%PDF-1.4\n",off=[];for(var k=1;k<o.length;k++){off[k]=out.length;out+=k+" 0 obj\n"+o[k]+"\nendobj\n"}
+ var x=out.length;return out+"xref\n0 "+o.length+"\n0000000000 65535 f \n"+off.slice(1).map(function(p){return String(p).padStart(10,"0")+" 00000 n \n"}).join("")+"trailer\n<</Size "+o.length+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF"}
+function pdfSave(){dlPdf(lapTxt(),"laporan-"+rng.toLowerCase()+"-"+(rng=="Harian"?rd:rm)+".pdf","Laporan PDF disimpan")}
+function dlBlob(bl,fn,okm,alt){var fb=function(){try{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast(okm)}catch(e){if(alt)alt()}};
+ try{if(window.claude&&claude.use){claude.use("downloads").then(function(d){if(!d){fb();return}d.save({filename:fn,data:bl}).then(function(){toast(okm)},function(e){if(!e||e.code!="declined")fb()})},fb);return}}catch(e){}
+ fb()}
+function dlPdf(lines,fn,okm){dlBlob(new Blob([mkPdf(lines)],{type:"application/pdf"}),fn,okm||"File PDF disimpan",function(){copyTxt(lines.join("\n"))})}
+document.addEventListener("visibilitychange",function(){if(document.hidden)save()});window.addEventListener("pagehide",save);
+var C=[{n:"Umum",s:null}],pend=[],seq=0,tops=[],tmr=null;
+var sales=[],buys=[],cart={},me=null,tab="kasir",q="",kf=-1,paid="",rng="Harian",fresh=true,lastAdd=-1,prevTot=0,navFor=null,dir=0;
+load();var $=function(i){return document.getElementById(i)};
+var rp=function(n){return "Rp"+Math.round(n).toLocaleString("id-ID")};
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+var ic={dasbor:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 20h6v-4H4z"/>',saldo:'<path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 7l2-3h10M16 14h.01"/>',kasir:'<path d="M5 7h14l-1.5 9h-11zM9 7a3 3 0 016 0"/>',produk:'<path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8"/>',stok:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',laporan:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',pengguna:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+var nm={dasbor:"Dasbor",saldo:"Saldo",kasir:"Kasir",produk:"Produk",stok:"Stok",laporan:"Laporan",pengguna:"Pengguna"};
+var tm;function toast(t,a){var e=$("toast");e.textContent=t;e.classList.toggle("act",!!a);if(a){var b=document.createElement("button");b.className="ta";b.textContent=a.label;b.onclick=function(){e.classList.remove("on");a.fn()};e.appendChild(b)}e.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){e.classList.remove("on")},a?4500:2200)}
+var snd=true,AC=null;
+function beep(a,b){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var t=AC.currentTime;[[a,0],[b,.09]].forEach(function(x){if(!x[0])return;var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=x[0];g.gain.setValueAtTime(0,t+x[1]);g.gain.linearRampToValueAtTime(.12,t+x[1]+.01);g.gain.exponentialRampToValueAtTime(.001,t+x[1]+.14);o.connect(g);g.connect(AC.destination);o.start(t+x[1]);o.stop(t+x[1]+.16)})}catch(e){}}
+function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function fly(el){if(RM||!el||!el.animate)return;var ph=document.querySelector(".phone").getBoundingClientRect(),r=el.getBoundingClientRect(),c=$("cartc"),tr=c?c.getBoundingClientRect():null,tx,ty;
+ if(tr&&tr.top<ph.bottom-90&&tr.bottom>ph.top){tx=tr.left+tr.width/2;ty=tr.top+24}else{tx=ph.left+ph.width/2;ty=ph.bottom-70}
+ var sx=r.left+r.width/2-ph.left-13,sy=r.top+r.height/2-ph.top-13,dx=tx-ph.left-13-sx,dy=ty-ph.top-13-sy,d=document.createElement("i");
+ d.className="fly";d.style.left=sx+"px";d.style.top=sy+"px";$("main").parentNode.appendChild(d);
+ d.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx*.5+"px,"+(dy*.5-50)+"px) scale(.9)",opacity:1,offset:.5},{transform:"translate("+dx+"px,"+dy+"px) scale(.3)",opacity:.3}],{duration:650,easing:"cubic-bezier(.4,0,.6,1)"}).onfinish=function(){d.remove()}}
+function normSP(){SP=(SP||[]).map(function(s){return typeof s=="string"?{n:s,t:"",a:""}:s})}
+normSP();
+function fsApply(){var on=false;try{on=localStorage.getItem("toko_kelontong_fs")=="1"}catch(e){}document.documentElement.dataset.fs=on?"1":"0"}
+fsApply();
+function fsToggle(){var on=document.documentElement.dataset.fs!="1";try{localStorage.setItem("toko_kelontong_fs",on?"1":"0")}catch(e){}document.documentElement.dataset.fs=on?"1":"0";var b=$("fsz");if(b)b.textContent="Ukuran teks: "+(on?"Besar":"Normal")}
+var rd=iso(),rm=iso().slice(0,7),goT=null,rtm=null;
+function selD(){var p=rd.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function inR(x){var a=new Date(x.ts||0);if(rng=="Harian"){var s=selD();return a.getFullYear()==s.getFullYear()&&a.getMonth()==s.getMonth()&&a.getDate()==s.getDate()}var p=rm.split("-");return a.getFullYear()==+p[0]&&a.getMonth()==+p[1]-1}
+function rLabel(){if(rng=="Harian")return selD().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});var p=rm.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})}
+function barsHtml(v,l){var mx=Math.max.apply(null,v.concat([1]));return '<div class="bars">'+v.map(function(x,i){return '<div data-v="'+rp(x)+'" style="height:'+Math.max(4,x/mx*100)+'%;animation-delay:'+(i*70)+'ms"><span>'+l[i]+'</span></div>'}).join("")+'</div>'}
+function week7(end){var v=[],l=[],NM=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],z,dt,kk,s0;for(z=6;z>=0;z--){dt=new Date(end.getFullYear(),end.getMonth(),end.getDate()-z);kk=dk(dt.getTime());s0=0;sales.forEach(function(s){if(dk(s.ts)==kk)s0+=s.t});v.push(s0);l.push(z?NM[dt.getDay()]:(kk==dk(Date.now())?"Hari ini":dt.getDate()+"/"+(dt.getMonth()+1)))}return barsHtml(v,l)}
+function weeksM(){var p=rm.split("-"),n=new Date(+p[0],+p[1],0).getDate(),w=Math.ceil(n/7),v=[],l=[],i;for(i=0;i<w;i++){v.push(0);l.push("Mgg "+(i+1))}sales.filter(inR).forEach(function(s){var k=Math.floor((new Date(s.ts).getDate()-1)/7);if(v[k]!=null)v[k]+=s.t});return barsHtml(v,l)}
+function kOf(n){if(n.nodeType!=1)return null;if(n.id)return "#"+n.id;var d=n.dataset;if(!d)return null;return d.i!=null?"i"+d.i:d.e!=null?"e"+d.e:d.cr!=null?"c"+d.cr:d.pb!=null?"p"+d.pb:d.sp!=null?"s"+d.sp:null}
+function isRip(n){return n.nodeType==1&&n.classList.contains("rip")}
+function morphKids(a,b,anim){var old=[].slice.call(a.childNodes),nw=[].slice.call(b.childNodes),pos=0;
+ nw.forEach(function(n){var k=kOf(n),m=null,j,o;
+  for(j=0;j<old.length;j++){o=old[j];if(!o||isRip(o))continue;if(k?kOf(o)==k:(!kOf(o)&&o.nodeType==n.nodeType&&o.nodeName==n.nodeName)){m=o;old[j]=null;break}}
+  if(m&&m.nodeName!=n.nodeName){a.removeChild(m);m=null}
+  var ref=a.childNodes[pos]||null;
+  if(m){if(m!==ref)a.insertBefore(m,ref);patch(m,n,anim)}
+  else{if(anim&&n.nodeType==1)n.classList.add("nw");a.insertBefore(n,ref)}
+  pos++});
+ old.forEach(function(o){if(o&&o.parentNode===a)a.removeChild(o)})}
+function patch(o,n,anim){if(o.nodeType!=1){if(o.nodeValue!=n.nodeValue)o.nodeValue=n.nodeValue;return}
+ var i,t=o.nodeName,nv=(t=="INPUT"||t=="SELECT"||t=="TEXTAREA")?n.value:null,at;
+ for(i=0;i<n.attributes.length;i++){at=n.attributes[i];if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value)}
+ for(i=o.attributes.length-1;i>=0;i--){at=o.attributes[i].name;if(!n.hasAttribute(at))o.removeAttribute(at)}
+ morphKids(o,n,anim);
+ if(nv!==null&&o.type!="file"&&o.value!==nv){var f=document.activeElement===o,sp=f?o.selectionStart:null;o.value=nv;if(f&&sp!=null)try{o.setSelectionRange(sp,sp)}catch(e){}}}
+function setH(el,html,anim){var t=document.createElement("div");t.innerHTML=html;morphKids(el,t,anim)}
+function SPH(){return '<h2>Data pemasok</h2><div class="card" style="margin-top:0">'+(SP.length?SP.map(function(s,i){return '<div class="row" data-sp="'+i+'" style="cursor:pointer"><span><b>'+esc(s.n)+'</b><br><small>'+esc((s.t||"-")+(s.a?" | "+s.a:""))+'</small></span><span class="badge">Ubah</span></div>'}).join(""):EM("Belum ada data pemasok.","produk"))+'<button class="btn sec" id="spadd">Tambah pemasok</button></div>'}
+function spForm(i){var s=i>=0?SP[i]:{n:"",t:"",a:""};
+ openM('<b>'+(i>=0?"Ubah pemasok":"Tambah pemasok")+'</b><div style="margin-top:10px"><label>Nama pemasok</label><input id="spn" value="'+esc(s.n)+'"><label>Telepon</label><input id="spt" inputmode="tel" value="'+esc(s.t||"")+'"><label>Alamat</label><input id="spa" value="'+esc(s.a||"")+'"></div><button class="btn" id="sps">Simpan pemasok</button>'+(i>=0?'<button class="btn del" id="spd">Hapus pemasok</button>':'')+'<button class="btn sec" id="spx">Batal</button>');
+ $("spx").onclick=closeM;
+ $("sps").onclick=function(){var n=$("spn").value.trim().replace(/[<>"]/g,"");if(!n){toast("Isi nama pemasok");return}if(SP.some(function(x,j){return x.n==n&&j!=i})){toast("Nama pemasok sudah ada");return}
+  var o={n:n,t:$("spt").value.trim().replace(/[<>"]/g,""),a:$("spa").value.trim().replace(/[<>"]/g,"")};if(i>=0)SP[i]=o;else SP.push(o);closeM();toast("Pemasok disimpan");render()};
+ if(i>=0)$("spd").onclick=function(){SP.splice(i,1);closeM();toast("Pemasok dihapus");render()}}
+function bind2(){var x;
+ if(x=$("spadd"))x.onclick=function(){spForm(-1)};
+ on("[data-sp]","sp",function(i){spForm(+i)});
+ on("[data-go]","go",function(t){go(t)});
+ if(x=$("bkn"))x.onclick=bkM;
+ if(x=$("rdi"))x.onchange=function(){if(this.value){rd=this.value;render()}};
+ var mm=$("rmm"),my=$("rmy");if(mm&&my){var ch=function(){rm=my.value+"-"+("0"+mm.value).slice(-2);render()};mm.onchange=ch;my.onchange=ch}}
+function total(){var t=0;for(var k in cart)t+=P[k].h*cart[k];return t}
+function openM(h){stopCam();var md=$("modal"),was=md.classList.contains("on");md.innerHTML='<div class="sheet'+(was?' sw':'')+'">'+h+'</div>';if(!was){md.classList.remove("on");void md.offsetWidth;md.classList.add("on")}}
+function closeM(){stopCam();clearInterval(tmr);$("modal").classList.remove("on")}
+function add(i){var have=cart[i]||0;if(P[i].s<=have){toast("Stok "+P[i].n+" tidak cukup")}else{cart[i]=have+1;lastAdd=+i}}
+function avg(p){var t=0,lim=Date.now()-7*864e5;sales.forEach(function(x){if(x.ts>=lim)x.d.forEach(function(d){if(d.n==p.n)t+=d.q})});return t/7}
+function rop(p){return Math.ceil(avg(p)*LT())+p.m}
+function reo(){return P.filter(function(p){return p.s<=rop(p)})}
+function low(){return P.filter(function(p){return p.s<=p.m})}
+function ini(n){return n.replace(/[^A-Za-z ]/g,"").trim().slice(0,2).toUpperCase()}
+function count(el,from,to){var f=el.dataset.f=="rp"?rp:function(n){return String(Math.round(n))};var id=el._cid=(el._cid||0)+1;if(RM||from===to){el.textContent=f(to);return}el.textContent=f(from);var t0=null;function s(t){if(el._cid!=id)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,4);el.textContent=f(from+(to-from)*e);if(p<1)requestAnimationFrame(s)}requestAnimationFrame(s)}
+
+var LOGO='<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M36 36v-6a12 12 0 0124 0v6" fill="none" stroke="#2FB57F" stroke-width="7" stroke-linecap="round"/><path d="M18 36h56l-5 40a8 8 0 01-8 7H31a8 8 0 01-8-7z" fill="#2FB57F"/><path d="M54 58a4 4 0 014-4h22a4 4 0 014 4v32l-5-3-5 3-5-3-5 3-5-3-5 3z" fill="#F5B914" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="64" cy="66" r="1.9" fill="#8A5300"/><circle cx="74" cy="66" r="1.9" fill="#8A5300"/><path d="M63 72q6 6 12 0" fill="none" stroke="#8A5300" stroke-width="2.2" stroke-linecap="round"/></svg>';
+$("hl").innerHTML=LOGO;
+function EM(m,i){return '<div class="empty"><svg viewBox="0 0 24 24">'+ic[i]+'</svg><p class="mute" style="margin:6px 0 0">'+m+'</p></div>'}
+var SKEL='<div class="sk" style="height:34px;width:60%;margin-bottom:12px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="sk" style="height:66px"></div><div class="sk" style="height:66px"></div><div class="sk" style="height:66px"></div><div class="sk" style="height:66px"></div></div><div class="sk" style="height:110px;margin-bottom:12px"></div><div class="sk" style="height:150px"></div>';
+var ART={
+beras:'<path d="M16 10h16l-2 5c5 4 8 10 8 18 0 5-4 7-14 7S10 38 10 33c0-8 3-14 8-18z"/><path d="M18 10l6 5 6-5M18 27h12"/>',
+minyak:'<path d="M20 6h8v6l4 6v22a3 3 0 01-3 3H19a3 3 0 01-3-3V18l4-6z"/><path d="M16 24h16M24 28c-2 3-2 5 0 6s2-3 0-6z"/>',
+gula:'<path d="M12 14h24l2 26H10z"/><path d="M12 14l3-6h18l3 6"/><rect x="19" y="24" width="6" height="6"/><rect x="25" y="29" width="6" height="6"/>',
+telur:'<ellipse cx="17" cy="29" rx="8" ry="10"/><ellipse cx="31" cy="26" rx="8" ry="10"/>',
+mi:'<path d="M8 24h32a16 14 0 01-32 0z"/><path d="M14 20c2-4 4 0 6-4s4 0 6-4M24 20c2-4 4 0 6-4"/><path d="M32 6l6 14"/>',
+kopi:'<path d="M12 9l3.5 3 3.5-3 3.5 3 3.5-3 3.5 3 3.5-3 3.5 3V39l-3.5-3-3.5 3-3.5-3-3.5 3-3.5-3-3.5 3-3.5-3z"/><circle cx="26" cy="24" r="4"/>',
+teh:'<path d="M10 20h24v10a10 10 0 01-10 10 10 10 0 01-10-10zM34 23h3a4 4 0 010 8h-3M22 20L26 11"/><rect x="25" y="5" width="7" height="6"/>',
+air:'<path d="M21 5h6v5l5 5v24a3 3 0 01-3 3H19a3 3 0 01-3-3V15l5-5z"/><path d="M16 22h16M16 32h16"/>',
+sabun:'<rect x="8" y="22" width="26" height="16" rx="6"/><circle cx="38" cy="14" r="5"/><circle cx="30" cy="10" r="3"/><circle cx="40" cy="26" r="2.5"/>',
+deterjen:'<path d="M12 14h24v26H12z"/><path d="M12 14l4-7h16l4 7"/><circle cx="24" cy="28" r="6"/><path d="M21 28h6"/>',
+k0:'<path d="M8 16l16-8 16 8v18l-16 8-16-8zM8 16l16 8 16-8M24 24v18"/>',
+k1:'<path d="M12 12h24l-3 28H15z"/><path d="M13 20h22"/>',
+k2:'<path d="M20 6h8v6l4 6v22a3 3 0 01-3 3H19a3 3 0 01-3-3V18l4-6z"/>'};
+function art(p){var n=p.n.toLowerCase(),k="k"+p.k;["beras","minyak","gula","telur","mi","kopi","teh","air","sabun","deterjen"].forEach(function(w){if(n.indexOf(w)>-1&&(w!="mi"||n.indexOf("mi ")==0||n=="mi"))k=w});
+ return '<svg viewBox="0 0 48 48" fill="var(--f)" fill-opacity=".16" stroke="var(--f)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ART[k]+'</svg>'}
+function pic(p,c){return '<i class="'+c+'" style="--b:var(--t'+p.k+'bg);--f:var(--t'+p.k+'fg)">'+(p.img?'<img alt="" src="'+p.img+'">':art(p))+'</i>'}
+function pwf(id,ph,ac){return '<div class="gf"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="'+ac+'"><button type="button" class="eye" data-eye="'+id+'" aria-label="Tampilkan kata sandi"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>'}
+function tf(id,ph,ic,x){return '<div class="gf">'+ic+'<input id="'+id+'" placeholder="'+ph+'" '+(x||"")+'></div>'}
+function login(){var first=!U.length,UI='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>',SI='<svg viewBox="0 0 24 24"><path d="M4 10l2-6h12l2 6M5 10v10h14V10M9 20v-6h6v6"/></svg>';
+ var body=first?'<h2>Siapkan toko Anda</h2><p>Buat akun pemilik. Data tersimpan di perangkat ini.</p><label>Nama toko</label>'+tf("sn2","Nama toko",SI,'value="'+esc(S.name)+'"')+'<label>Nama Anda</label>'+tf("ln","Nama lengkap",UI)+'<label>Username</label>'+tf("lu","Username",UI,'autocapitalize="none" autocomplete="username"')+'<label>Kata sandi</label>'+pwf("lp","Minimal 6 karakter","new-password")+'<label>Isi awal produk</label><div class="gf"><select id="ld"><option value="1">10 contoh produk kelontong</option><option value="0">Kosong, saya isi sendiri</option></select></div><button class="gbtn" id="go">Buat akun &amp; mulai</button>'
+ :lseg()+'<div class="lbody" id="lbody">'+lform()+'</div>';
+ return '<div class="lgw"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="gcard"><i class="sheen"></i><div class="glogo">'+LOGO+'</div>'+body+'<div class="gpills"><span>Kasir</span><span>Stok</span><span>Laporan</span><span>QRIS</span></div>'+(first?"":'<button type="button" class="ginst" id="inst" style="display:none">Pasang di layar utama</button>')+'</div></div>'}
+function shk(){var c=document.querySelector(".gcard");if(c){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}}
+function enter(a){lmode="masuk";me=a;try{localStorage.setItem(SS,a.u)}catch(e){}tab=a.r=="pemilik"?"dasbor":"kasir";fresh=true;dir=0;render();if(a.r=="pemilik")setTimeout(function(){var n=reo().length;if(n)toast(n+" barang perlu dipesan. Cek Dasbor.")},1700)}
+function doLogin(){var u=$("lu").value.trim().toLowerCase(),p=$("lp").value;
+ if(!U.length){var n=$("ln").value.trim().replace(/[<>"]/g,""),sn=$("sn2").value.trim().replace(/[<>"]/g,"");
+  if(!n||!u||/\s/.test(u)||p.length<6){toast("Isi nama, username tanpa spasi, dan sandi min. 6 karakter");return}
+  H(u+"|"+p).then(function(h){S.name=sn||"Toko Kelontong";U.push({n:n,u:u,r:"pemilik",h:h});if($("ld").value=="1")P=JSON.parse(JSON.stringify(DEMO));enter(U[0])});return}
+ var a=U.filter(function(x){return x.u==u})[0];
+ if(!a){toast("Username atau kata sandi salah");buzz(40);shk();return}
+ H(u+"|"+p).then(function(h){if(h!==a.h){toast("Username atau kata sandi salah");buzz(40);shk();return}if(a.r!=lrole){toast(a.r=="kasir"?"Ini akun kasir. Pilih tab Kasir.":"Ini akun pemilik. Pilih tab Pemilik.");buzz(40);shk();return}enter(a)})}
+
+function kasir(){
+ var h='<div><input id="q" placeholder="Cari produk berdasarkan nama" value="'+q+'" style="margin-bottom:10px"><button class="btn sec" id="scan" style="margin:0 0 12px">Pindai barcode</button></div>';
+ if(pend.length)h+='<div class="card" style="margin:0 0 12px">'+pend.map(function(b,i){return '<div class="row"><span><span class="stt"><i class="dot"></i>Menunggu pembayaran</span><br><small>'+b.no+' | '+Object.keys(b.it).length+' jenis | '+rp(b.t)+'</small></span><button class="badge" data-pb="'+i+'" style="cursor:pointer;padding:8px 13px">Lanjutkan</button></div>'}).join("")+'</div>';
+ if(!P.length)h+='<div class="card" style="margin:0 0 12px">'+EM("Belum ada produk. "+(me.r=="pemilik"?"Tambahkan di menu Produk.":"Minta pemilik menambahkan produk."),"produk")+'</div>';h+='<div class="grid">'+P.map(function(p,i){return p.n.toLowerCase().indexOf(q.toLowerCase())<0?"":'<button class="item'+(i==lastAdd?" bump":"")+'" data-i="'+i+'" style="--b:var(--t'+p.k+'bg);--f:var(--t'+p.k+'fg);--k:'+Math.min(i,10)+'"'+(p.s<1?" disabled":"")+'>'+pic(p,"ph")+'<b>'+p.n+'</b><span>Stok <i class="'+(p.ps!=null&&p.ps!=p.s?"dec":"")+'" data-n="'+p.s+'" data-from="'+(p.ps!=null?p.ps:p.s)+'" style="font-style:normal;display:inline-block">'+p.s+'</i></span><span class="p">'+rp(p.h)+'</span>'+(cart[i]?'<u class="cnt" style="text-decoration:none">'+cart[i]+'</u>':'<em class="plus">+</em>')+'</button>'}).join("")+'</div>';
+ var ks=Object.keys(cart);
+ h+='<div class="card" id="cartc"><b>Keranjang</b>';
+ if(!ks.length)h+='<div class="empty"><svg viewBox="0 0 24 24">'+ic.kasir+'</svg><p class="mute" style="margin:6px 0 0">Keranjang masih kosong. Ketuk produk atau pindai barcode.</p></div>';
+ ks.forEach(function(k){h+='<div class="row'+(k==lastAdd?" pop":"")+'" data-cr="'+k+'"><span>'+P[k].n+'<br><small>'+rp(P[k].h)+'</small></span><span class="q"><button data-m="'+k+'" aria-label="Kurangi">-</button>'+cart[k]+'<button data-a="'+k+'" aria-label="Tambah">+</button></span></div>'});
+ var t=total();h+='<div class="row"><span>Total belanja</span><span class="tot" data-n="'+t+'" data-f="rp" data-k="cart">'+rp(t)+'</span></div>';
+ if(ks.length){h+='<button class="btn" id="tagih">Buat tagihan</button><p class="mute" style="font-size:12px;margin:8px 0 0;text-align:center">Geser baris keranjang ke kiri untuk menghapus. Pembayaran dipilih setelah tagihan dibuat: tunai atau QRIS.</p>'}
+ return h+'</div>'+(ks.length?'<button class="fab" id="fab">Lihat keranjang | '+ks.reduce(function(a,k){return a+cart[k]},0)+' barang | '+rp(t)+'</button>':'')}
+
+function produk(){
+ var h='<input id="qp" placeholder="Cari produk atau kode barcode" value="'+esc(qp)+'" style="margin-bottom:10px"><div class="chips" style="margin-top:0"><button data-kf="-1" class="'+(kf<0?"on":"")+'">Semua</button>'+K.map(function(k,i){return '<button data-kf="'+i+'" class="'+(kf==i?"on":"")+'">'+k+'</button>'}).join("")+'</div>';
+ h+='<div class="card" style="margin-top:6px">'+P.map(function(p,i){return ((kf>=0&&p.k!=kf)||(qp&&(p.n+" "+p.c).toLowerCase().indexOf(qp.toLowerCase())<0))?"":'<div class="row" data-e="'+i+'" style="cursor:pointer"><span style="display:flex;gap:10px;align-items:center">'+pic(p,"av")+'<span><b>'+p.n+'</b><br><small>'+p.c+' | '+rp(p.h)+'</small></span></span><span class="badge '+(p.s<=p.m?"low":"")+'">Stok '+p.s+'</span></div>'}).join("")+'</div>';
+ return h+'<button class="btn" id="tambah">Tambah produk</button><button class="btn sec" id="kat">Kelola kategori</button><p class="mute" style="font-size:12px">Ketuk produk untuk mengubah atau menghapus.</p>'}
+
+function katM(){var rows=K.map(function(k,i){var n=P.filter(function(p){return p.k==i}).length;return '<div class="row" style="gap:8px"><input id="kn'+i+'" value="'+esc(k)+'" style="margin:0"><button class="badge low" style="animation:none;cursor:pointer" data-kd="'+i+'">'+(n?n+" produk":"Hapus")+'</button></div>'}).join("");
+ openM('<b>Kelola kategori</b><div style="margin:10px 0">'+rows+'<label>Kategori baru</label><input id="knew" placeholder="Nama kategori"></div><button class="btn" id="ksv">Simpan</button><button class="btn sec" id="kcl">Tutup</button>');
+ $("kcl").onclick=closeM;
+ document.querySelectorAll("[data-kd]").forEach(function(b){b.onclick=function(){var i=+b.dataset.kd;if(P.some(function(p){return p.k==i})){toast("Kategori masih dipakai produk");return}if(K.length<2){toast("Minimal harus ada satu kategori");return}K.splice(i,1);P.forEach(function(p){if(p.k>i)p.k--});if(kf==i)kf=-1;else if(kf>i)kf--;katM();render()}});
+ $("ksv").onclick=function(){K.forEach(function(_,i){var v=$("kn"+i).value.trim().replace(/[<>"]/g,"");if(v)K[i]=v});var nw=$("knew").value.trim().replace(/[<>"]/g,"");if(nw&&K.indexOf(nw)<0)K.push(nw);closeM();toast("Kategori disimpan");render()}}
+function pform(i){var p=i>=0?P[i]:{c:"",n:"",k:0,b:"",h:"",s:"",m:5,d:3};
+ openM('<b>'+(i>=0?"Ubah produk":"Tambah produk")+'</b><div style="margin-top:10px"><label>Kode barcode</label><input id="fc" value="'+p.c+'"><label>Nama produk</label><input id="fn" value="'+p.n+'"><label>Kategori</label><select id="fk">'+K.map(function(k,j){return '<option value="'+j+'"'+(j==p.k?" selected":"")+'>'+k+'</option>'}).join("")+'</select><label>Harga beli</label><input id="fb" inputmode="numeric" value="'+p.b+'"><label>Harga jual</label><input id="fh" inputmode="numeric" value="'+p.h+'"><label>'+(i>=0?"Stok":"Stok awal")+'</label><input id="fs" inputmode="numeric" value="'+p.s+'"><label>Stok minimum</label><input id="fm" inputmode="numeric" value="'+p.m+'"><label>Foto produk</label><input id="fi" type="file" accept="image/*"><div id="fp" style="margin-bottom:8px">'+(p.img?'<img alt="Foto produk" src="'+p.img+'" style="height:80px;border-radius:12px">':'')+'</div></div><button class="btn" id="fsave">Simpan produk</button>'+(i>=0?'<button class="btn del" id="fdel">Hapus produk</button>':'')+'<button class="btn sec" id="fx">Batal</button>');
+ var tmp=null;$("fi").onchange=function(){var fl=this.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,240/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);tmp=cv.toDataURL("image/jpeg",.8);$("fp").innerHTML='<img alt="Pratinjau foto" src="'+tmp+'" style="height:80px;border-radius:12px">'};im.src=r.result};r.readAsDataURL(fl)};
+ $("fx").onclick=closeM;
+ $("fsave").onclick=function(){var o={c:$("fc").value.trim().replace(/[<>"]/g,""),n:$("fn").value.trim().replace(/[<>"]/g,""),k:+$("fk").value||0,b:+$("fb").value,h:+$("fh").value,s:+$("fs").value||0,m:+$("fm").value||0,d:p.d,img:tmp||p.img};
+  if(!o.n||!o.c||!o.h){toast("Isi kode, nama, dan harga jual");return}if(P.some(function(x,j){return x.c==o.c&&j!=i})){toast("Kode barcode sudah dipakai produk lain");return}
+  if(i>=0)P[i]=o;else P.push(o);closeM();toast("Produk disimpan");render()};
+ if(i>=0)$("fdel").onclick=function(){P.splice(i,1);cart={};pend=[];closeM();toast("Produk dihapus");render()}}
+
+function stok(){var l=reo();
+ var h=l.length?'<div class="warn"><b>'+l.length+' barang perlu dipesan (stok minimum atau titik pesan ulang):</b> '+l.map(function(p){return p.n}).join(", ")+'</div>':'<div class="warn" style="background:var(--soft);color:var(--pri)">Semua stok aman.</div>';
+ h+='<div class="card" style="margin-top:0">'+P.map(function(p){return '<div class="row"><span><b>'+p.n+'</b><br><small>Stok '+p.s+' | minimum '+p.m+' | rata-rata terjual '+avg(p).toFixed(1)+'/hari | titik pesan ulang '+rop(p)+'</small></span><span class="badge '+(p.s<=rop(p)?"low":"")+'">'+(p.s<=p.m?"Stok minimum":p.s<=rop(p)?"Pesan ulang":"Aman")+'</span></div>'}).join("")+'</div>';
+ h+='<div class="card" style="margin-top:0"><label>Waktu pengiriman pemasok (hari)</label><input id="lt" inputmode="numeric" value="'+LT()+'"></div><p class="mute" style="font-size:12px">Titik pesan ulang = (rata-rata penjualan harian x waktu pengiriman) + stok pengaman. Stok pengaman memakai stok minimum tiap produk.</p>';
+ h+='<h2>Catat pembelian dari pemasok</h2><div class="card" style="margin-top:0"><label>Pemasok</label><input id="bs" list="spl" placeholder="Nama pemasok"><datalist id="spl">'+SP.map(function(s){return '<option value="'+esc(s.n)+'">'}).join("")+'</datalist><label>Produk</label><select id="bp">'+P.map(function(p,i){return '<option value="'+i+'">'+p.n+'</option>'}).join("")+'</select><label>Jumlah</label><input id="bj" inputmode="numeric" value="20"><label>Harga beli satuan</label><input id="bh" inputmode="numeric" value="'+(P[0]?P[0].b:"")+'"><label>Tanggal pembelian</label><input id="bd" type="date" value="'+iso()+'"><button class="btn" id="bsave">Simpan pembelian</button></div>';
+ h+=SPH();if(!buys.length)h+='<h2>Riwayat pembelian</h2><div class="card" style="margin-top:0">'+EM("Belum ada pembelian dari pemasok.","produk")+'</div>';
+ if(buys.length)h+='<h2>Riwayat pembelian</h2><div class="card" style="margin-top:0">'+buys.slice().reverse().map(function(b,i){return '<div class="row'+(i==0&&!fresh?" pop":"")+'"><span>'+b.n+' x'+b.j+'<br><small>'+b.s+(b.tgl?" | "+b.tgl:"")+'</small></span><b>'+rp(b.j*b.h)+'</b></div>'}).join("")+'</div>';
+ return h}
+
+function laporan(){var tot=0,it=0,u=0,agg={},cur=sales.filter(inR),l=low(),MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+ cur.forEach(function(s){tot+=s.t;it+=s.q;u+=s.u;s.d.forEach(function(d){agg[d.n]=(agg[d.n]||0)+d.q})});
+ var h=l.length?'<div class="warn"><b>Stok minimum:</b> '+l.map(function(p){return p.n}).join(", ")+'</div>':'<div style="display:none"></div>';
+ h+='<div class="chips" style="margin-top:0"><button data-r="Harian" class="'+(rng=="Harian"?"on":"")+'">Harian</button><button data-r="Bulanan" class="'+(rng=="Bulanan"?"on":"")+'">Bulanan</button></div>';
+ if(rng=="Harian")h+='<input type="date" id="rdi" value="'+rd+'" max="'+iso()+'" aria-label="Pilih tanggal laporan">';
+ else{var cy=new Date().getFullYear(),my=cy,sp=rm.split("-"),yo="",mo="",y;sales.forEach(function(s){var a=new Date(s.ts).getFullYear();if(a<my)my=a});
+  for(y=cy;y>=my;y--)yo+='<option value="'+y+'"'+(y==+sp[0]?" selected":"")+'>'+y+'</option>';
+  MN.forEach(function(n,i){mo+='<option value="'+(i+1)+'"'+(i==+sp[1]-1?" selected":"")+'>'+n+'</option>'});
+  h+='<div style="display:flex;gap:8px"><select id="rmm" aria-label="Pilih bulan">'+mo+'</select><select id="rmy" aria-label="Pilih tahun" style="max-width:110px">'+yo+'</select></div>'}
+ h+='<p class="mute" style="font-size:12px;margin:0 0 4px">Periode: <b>'+rLabel()+'</b></p>';
+ h+='<div class="stat"><div style="--k:0"><small>Penjualan '+rng.toLowerCase()+'</small><b data-n="'+tot+'" data-f="rp">'+rp(tot)+'</b></div><div style="--k:1"><small>Transaksi</small><b data-n="'+cur.length+'">'+cur.length+'</b></div><div style="--k:2"><small>Barang terjual</small><b data-n="'+it+'">'+it+'</b></div><div style="--k:3"><small>Estimasi untung</small><b data-n="'+u+'" data-f="rp">'+rp(u)+'</b></div></div>';
+ h+='<div><b>'+(rng=="Harian"?"Penjualan 7 hari terakhir":"Penjualan per minggu")+'</b>'+(rng=="Harian"?week7(selD()):weeksM())+'</div>';
+ h+='<div><b>Produk terjual</b><div class="card" style="margin-top:8px">'+(Object.keys(agg).length?Object.keys(agg).map(function(n){return '<div class="row"><span>'+n+'</span><b>'+agg[n]+'</b></div>'}).join(""):EM("Belum ada transaksi pada periode ini.","laporan"))+'</div></div>';
+ var mt={Tunai:0,QRIS:0};cur.forEach(function(x){mt[x.m]=(mt[x.m]||0)+x.t});
+ h+='<div class="card" style="margin:0 0 12px"><b>Rincian metode pembayaran</b><div class="mts"><div class="mt" style="background:var(--t0bg);color:var(--t0fg)"><small>Tunai</small><b>'+rp(mt.Tunai)+'</b></div><div class="mt" style="background:var(--t1bg);color:var(--t1fg)"><small>QRIS</small><b>'+rp(mt.QRIS)+'</b></div></div></div>';
+ var L=cur.slice().reverse().slice(0,50);
+ h+='<div><b>Riwayat transaksi</b><div class="card" style="margin-top:8px">'+(L.length?L.map(function(x){return '<div class="row"><span><b>'+x.no+'</b><br><small>'+new Date(x.ts).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"})+' | '+esc(x.by||"")+'</small></span><b>'+rp(x.t)+'</b></div>'}).join(""):EM("Belum ada transaksi.","laporan"))+'</div></div>';
+ return h+'<button class="btn" id="pdf">Unduh laporan PDF</button><button class="btn sec" id="cpy">Salin teks laporan</button>'}
+
+function pengguna(){return '<div class="card" style="margin-top:0">'+U.map(function(u,i){return '<div class="row"><span style="display:flex;gap:10px;align-items:center"><i class="av" style="--b:var(--soft);--f:var(--pri)">'+ini(u.n)+'</i><span><b>'+esc(u.n)+'</b><br><small>'+esc(u.u)+'</small></span></span><span style="display:flex;gap:6px;align-items:center"><span class="badge">'+u.r+'</span><button class="badge" style="animation:none;cursor:pointer" data-ue="'+i+'">Ubah</button>'+(u===me?'':'<button class="badge low" style="animation:none;cursor:pointer" data-ud="'+i+'">Hapus</button>')+'</span></div>'}).join("")+'</div><button class="btn" id="uadd">Tambah pengguna</button><button class="btn sec" id="qs">Atur QRIS toko</button><button class="btn sec" id="bk">Cadangkan atau pulihkan data</button><p class="mute" style="font-size:12px">Data tersimpan di perangkat ini. Buat cadangan secara berkala.</p>'}
+function uform(){openM('<b>Tambah pengguna</b><div style="margin-top:10px"><label>Nama</label><input id="un"><label>Username</label><input id="uu" autocapitalize="none"><label>Kata sandi (min. 6 karakter)</label><input type="password" id="up"><label>Peran</label><select id="ur"><option>kasir</option><option>pemilik</option></select></div><button class="btn" id="us">Simpan akun</button><button class="btn sec" id="ux">Batal</button>');
+ $("ux").onclick=closeM;$("us").onclick=function(){var n=$("un").value.trim().replace(/[<>"]/g,""),u=$("uu").value.trim().toLowerCase(),p=$("up").value;
+  if(!n||!u||/\s/.test(u)||p.length<6){toast("Isi nama, username tanpa spasi, dan sandi min. 6 karakter");return}
+  if(U.some(function(x){return x.u==u})){toast("Username sudah dipakai");return}
+  H(u+"|"+p).then(function(h){U.push({n:n,u:u,r:$("ur").value,h:h});closeM();toast("Akun disimpan");render()})}}
+function aform(){var u=me;openM('<b>Akun saya</b><p class="mute" style="font-size:12px;margin:6px 0 10px">Ubah nama, username, atau kata sandi. Masukkan kata sandi saat ini untuk menyimpan.</p><label>Nama</label><input id="an" value="'+esc(u.n)+'"><label>Username</label><input id="au" value="'+esc(u.u)+'" autocapitalize="none"><label>Kata sandi saat ini</label><input type="password" id="ao" autocomplete="current-password"><label>Kata sandi baru (kosongkan jika tidak diubah)</label><input type="password" id="ap" autocomplete="new-password"><label>Ulangi kata sandi baru</label><input type="password" id="ar" autocomplete="new-password"><button class="btn sec" id="fsz" style="margin-top:0;margin-bottom:6px">Ukuran teks: '+(document.documentElement.dataset.fs=="1"?"Besar":"Normal")+'</button><button class="btn" id="as">Simpan perubahan</button><button class="btn sec" id="ax">Batal</button>');
+ $("ax").onclick=closeM;$("fsz").onclick=fsToggle;$("as").onclick=function(){var n=$("an").value.trim().replace(/[<>"]/g,""),nu=$("au").value.trim().toLowerCase(),o=$("ao").value,p=$("ap").value,r=$("ar").value;
+  if(!n||!nu||/\s/.test(nu)){toast("Nama dan username wajib diisi (username tanpa spasi)");return}
+  if(!o){toast("Masukkan kata sandi saat ini");return}
+  if(p&&p.length<6){toast("Kata sandi baru minimal 6 karakter");return}
+  if(p!==r){toast("Pengulangan kata sandi tidak sama");return}
+  if(U.some(function(x){return x!==u&&x.u==nu})){toast("Username sudah dipakai");return}
+  H(u.u+"|"+o).then(function(h0){if(h0!==u.h){toast("Kata sandi saat ini salah");return}
+   H(nu+"|"+(p||o)).then(function(h){u.n=n;u.u=nu;u.h=h;try{localStorage.setItem(SS,nu)}catch(e){}closeM();toast("Akun diperbarui");render()})})}}
+function eform(i){var u=U[i];openM('<b>Ubah pengguna</b><div style="margin-top:10px"><label>Nama</label><input id="en" value="'+esc(u.n)+'"><label>Username</label><input id="eu" value="'+esc(u.u)+'" autocapitalize="none"><label>Peran</label><select id="er"><option'+(u.r=="kasir"?" selected":"")+'>kasir</option><option'+(u.r=="pemilik"?" selected":"")+'>pemilik</option></select><label>Kata sandi baru (kosongkan jika tidak diubah)</label><input type="password" id="ep"></div><button class="btn" id="es">Simpan</button><button class="btn sec" id="ex">Batal</button>');
+ $("ex").onclick=closeM;$("es").onclick=function(){var n=$("en").value.trim().replace(/[<>"]/g,""),nu=$("eu").value.trim().toLowerCase(),r=$("er").value,p=$("ep").value;
+  if(!n||!nu||/\s/.test(nu)){toast("Nama dan username wajib diisi (username tanpa spasi)");return}if(U.some(function(x){return x!==u&&x.u==nu})){toast("Username sudah dipakai");return}if(nu!=u.u&&!p){toast("Isi kata sandi baru jika username diubah");return}if(p&&p.length<6){toast("Kata sandi minimal 6 karakter");return}
+  if(u.r=="pemilik"&&r!="pemilik"&&U.filter(function(x){return x.r=="pemilik"}).length<2){toast("Harus ada minimal satu pemilik");return}
+  var done=function(h){u.n=n;u.r=r;u.u=nu;if(h)u.h=h;if(u===me){try{localStorage.setItem(SS,nu)}catch(e){}}closeM();toast("Akun diperbarui");render()};
+  if(p)H(nu+"|"+p).then(done);else done()}}
+function cform(){openM('<b>Tambah pelanggan</b><div style="margin-top:10px"><label>Nama</label><input id="cn"><label>Saldo awal (opsional)</label><input id="cs" inputmode="numeric"></div><button class="btn" id="cok">Simpan</button><button class="btn sec" id="cx">Batal</button>');
+ $("cx").onclick=closeM;$("cok").onclick=function(){var n=$("cn").value.trim().replace(/[<>"]/g,"");if(!n){toast("Isi nama pelanggan");return}C.push({n:n,s:+$("cs").value.replace(/\D/g,"")||0});closeM();toast("Pelanggan disimpan");render()}}
+function bkM(){openM('<b>Cadangan data</b><p class="mute" style="font-size:12px;margin:6px 0">Unduh file cadangan atau salin teksnya, lalu simpan di tempat aman. Untuk memulihkan, pilih file atau tempel teks cadangan, lalu ketuk Pulihkan (menimpa data saat ini).</p><textarea id="bt" rows="5" style="width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px;font-size:11px"></textarea><label>Pulihkan dari file cadangan (.json)</label><input type="file" id="bfi" accept=".json,application/json"><button class="btn" id="bdl">Unduh file cadangan</button><button class="btn sec" id="bcp">Salin cadangan</button><button class="btn sec" id="brs">Pulihkan dari teks</button><button class="btn sec" id="bcl">Tutup</button>');
+ var mk=function(){return JSON.stringify({S:S,P:P,U:U,C:C,SP:SP,K:K,sales:sales,buys:buys,tops:tops,seq:seq})};
+ $("bt").value=mk();
+ $("bcl").onclick=closeM;
+ $("bfi").onchange=function(){var fl=this.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){$("bt").value=r.result;toast("File dibaca. Ketuk Pulihkan untuk melanjutkan.")};r.readAsText(fl)};
+ $("bdl").onclick=function(){S.bk=Date.now();save();$("bt").value=mk();dlBlob(new Blob([$("bt").value],{type:"application/json"}),"cadangan-toko-"+iso()+".json","File cadangan disimpan",function(){copyTxt($("bt").value)})};
+ $("bcp").onclick=function(){S.bk=Date.now();save();$("bt").value=mk();copyTxt($("bt").value)};
+ $("brs").onclick=function(){try{var d=JSON.parse($("bt").value);if(!Array.isArray(d.P)||!Array.isArray(d.U)||!d.U.some(function(u){return u.r=="pemilik"&&u.h})||!Array.isArray(d.sales))throw 0;
+  S=d.S||S;P=d.P;U=d.U;C=d.C||C;SP=d.SP||[];normSP();K=d.K||K;sales=d.sales;buys=d.buys||[];tops=d.tops||[];seq=d.seq||0;save();try{localStorage.removeItem(SS)}catch(e){}me=null;cart={};pend=[];closeM();toast("Data dipulihkan. Silakan masuk kembali.");fresh=true;render()}catch(e){toast("Teks cadangan tidak valid")}}}
+
+var cam=null,camT=null;
+function stopCam(){clearInterval(camT);camT=null;if(cam){cam.getTracks().forEach(function(t){t.stop()});cam=null}}
+function scanM(){openM('<b>Pindai barcode</b><div class="scan" id="sv" style="margin-top:10px"></div><label>Kode barcode</label><input id="bc" inputmode="numeric" autocomplete="off" placeholder="Pindai, atau ketik kode lalu Enter"><p class="mute" style="font-size:12px;margin:0 0 6px">Arahkan kamera ke barcode, atau pakai alat pemindai. Pemindai terus aktif sampai Anda menutupnya.</p><button class="btn" id="bcok">Tambah ke keranjang</button><button class="btn sec" id="bcx">Selesai</button>');
+ var add1=function(c){c=(c||"").trim();var i=-1;P.forEach(function(p,j){if(p.c==c)i=j});if(i<0){toast("Barcode "+c+" tidak ditemukan");return false}add(i);beep(1400,0);buzz(15);toast(P[i].n+" masuk keranjang");render();return true};
+ $("bcx").onclick=closeM;$("bcok").onclick=function(){if(add1($("bc").value))$("bc").value=""};$("bc").onkeydown=function(e){if(e.key=="Enter")$("bcok").click()};
+ var mf=function(){var b=$("bc");if(b)b.focus()};
+ if(window.BarcodeDetector&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
+   if(!$("sv")){st.getTracks().forEach(function(t){t.stop()});return}
+   cam=st;var v=document.createElement("video");v.setAttribute("playsinline","");v.muted=true;v.srcObject=st;v.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover";$("sv").appendChild(v);v.play();
+   var det=new BarcodeDetector(),last="",lt=0;
+   camT=setInterval(function(){if(v.readyState<2)return;det.detect(v).then(function(r){if(r.length){var c=r[0].rawValue,n=Date.now();if(c!=last||n-lt>2500){last=c;lt=n;add1(c)}}}).catch(function(){})},300)
+  }).catch(mf)}else mf()}
+
+function mmss(ms){ms=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(ms/60)).padStart(2,"0")+":"+String(ms%60).padStart(2,"0")}
+function tagih(){if(!Object.keys(cart).length)return;var b={no:"TRX-"+String(++seq).padStart(4,"0"),it:JSON.parse(JSON.stringify(cart)),t:total(),m:"tunai",c:0,paid:""};pend.push(b);cart={};paid="";q="";prevTot=0;render();payM(b)}
+function payM(b){if(!b)return;
+ openM('<div class="stt"><i class="dot"></i>Menunggu pembayaran</div><div style="margin:12px 0"><small class="mute">'+b.no+'</small><div class="tot">'+rp(b.t)+'</div></div><div class="chips" id="pm"></div><div id="pbody"></div><button class="btn sec" id="tunda">Tunda transaksi</button><button class="btn del" id="batal">Batalkan transaksi</button>');
+ $("tunda").onclick=function(){closeM();toast("Transaksi ditunda. Lanjutkan dari menu Kasir.");render()};
+ $("batal").onclick=function(){var ix=pend.indexOf(b);if(ix>-1)pend.splice(ix,1);closeM();toast("Transaksi dibatalkan");render()};
+ payBody(b)}
+function payBody(b){setH($("pm"),[["tunai","Tunai"],["qris","QRIS"]].map(function(x){return '<button data-mm="'+x[0]+'" class="'+(b.m==x[0]?"on":"")+'">'+x[1]+'</button>'}).join(""),false);
+ [].forEach.call($("pm").children,function(x){x.onclick=function(){b.m=x.dataset.mm;payBody(b)}});
+ var h="",e,pd=+b.paid||0,dyn=b.m=="qris"&&S.qris?qrisDyn(S.qris,b.t):null;
+ if(b.m=="qris"){h='<div class="qris"><div class="qh"><b>QRIS</b><span>'+esc(S.name)+'</span></div><div class="qrc"><i class="qk a"></i><i class="qk b"></i><i class="qk c"></i><i class="qk d"></i><div id="pq"></div></div><div class="qa">'+rp(b.t)+'</div><small>Pelanggan memindai dengan GoPay, OVO, DANA, ShopeePay, LinkAja, atau m-banking</small></div>'+(dyn?'':'<div class="warn" style="margin:10px 0 0">QRIS toko belum diatur, jadi QR ini hanya contoh dan tidak bisa dibayar. Pemilik dapat mengaturnya di menu Pengguna.</div>')+'<button class="btn" id="sim">Konfirmasi pembayaran diterima</button>'}
+ else h='<input id="pn" inputmode="numeric" placeholder="Nominal uang diterima" value="'+b.paid+'"><div class="chips"><button data-pp="'+b.t+'">Uang pas</button><button data-pp="50000">50.000</button><button data-pp="100000">100.000</button></div><div class="row"><span>Kembalian</span><span class="kembali">'+(pd>=b.t?rp(pd-b.t):"-")+'</span></div>'+(pd>0&&pd<b.t?'<div class="warn" style="margin:8px 0 0">Nominal kurang '+rp(b.t-pd)+'</div>':'')+'<button class="btn" id="ptn"'+(pd>=b.t?"":" disabled")+'>Terima pembayaran</button>';
+ setH($("pbody"),h,true);
+ if(b.m=="qris"){$("pq").innerHTML=qrSvg(dyn||"QRIS-CONTOH|"+b.no+"|"+b.t,184);
+  $("sim").onclick=function(){var sb=this;sb.disabled=true;sb.textContent="Memproses...";setTimeout(function(){finish(b,"QRIS")},600)}}
+ var pnE=$("pn");if(pnE)pnE.oninput=function(){b.paid=pnE.value.replace(/\D/g,"");var pos=pnE.selectionStart;payBody(b);var n=$("pn");n.focus();n.setSelectionRange(pos,pos)};
+ document.querySelectorAll("[data-pp]").forEach(function(x){x.onclick=function(){b.paid=x.dataset.pp;payBody(b)}});
+ if(e=$("ptn"))e.onclick=function(){finish(b,"Tunai")}}
+function finish(b,mt){if(pend.indexOf(b)<0)return;
+ var bad=Object.keys(b.it).filter(function(k){return !P[k]||P[k].s<b.it[k]});
+ if(bad.length){toast("Stok tidak cukup, tagihan tidak dapat diproses");return}
+ clearInterval(tmr);
+ var lines="",qty=0,u=0,det=[],t=b.t,pd=mt=="QRIS"?t:+b.paid,extra="";
+ Object.keys(b.it).forEach(function(k){var p=P[k],c=b.it[k];qty+=c;u+=(p.h-p.b)*c;p.ps=p.s;p.s-=c;det.push({n:p.n,q:c});lines+='<div class="r"><span>'+p.n+' x'+c+'</span><span>'+rp(p.h*c)+'</span></div>'});
+ if(mt=="QRIS")extra="";else{extra='<div class="r"><span>Bayar</span><span>'+rp(pd)+'</span></div><div class="r"><span>Kembali</span><span>'+rp(pd-t)+'</span></div>'}
+ sales.push({no:b.no,t:t,q:qty,u:u,d:det,m:mt,ts:Date.now(),by:me.n});
+ var strukL=[S.name,b.no+" | "+me.n,new Date().toLocaleString("id-ID"),"--------------------------------"].concat(Object.keys(b.it).map(function(k){var p=P[k];return p.n+" x"+b.it[k]+"   "+rp(p.h*b.it[k])})).concat(["--------------------------------","Total: "+rp(t),mt=="QRIS"?"Metode: QRIS":"Bayar: "+rp(pd),mt=="QRIS"?"":"Kembali: "+rp(pd-t),"","Terima kasih sudah berbelanja"]);pend.splice(pend.indexOf(b),1);
+ openM('<svg class="okc" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><p style="text-align:center;margin:0 0 12px;font-weight:800">Pembayaran berhasil</p><div class="struk"><div style="text-align:center"><b>'+esc(S.name).toUpperCase()+'</b><br>'+b.no+' | '+me.n+'<br>'+new Date().toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"})+'</div><hr>'+lines+'<hr><div class="r"><b>Total</b><b>'+rp(t)+'</b></div><div class="r"><span>Metode</span><span>'+mt+'</span></div>'+extra+'<hr><div style="text-align:center;font-size:11px;margin-top:8px">Terima kasih sudah berbelanja</div></div><button class="btn sec" id="cetak">Cetak struk (PDF)</button><button class="btn" id="tutup">Transaksi baru</button>');
+ $("tutup").onclick=function(){closeM();render()};$("cetak").onclick=function(){dlPdf(strukL,"struk-"+b.no+".pdf")};
+ if(!RM){var cf=document.createElement("div"),cl=["#2FB57F","#F5B914","#3DB89A","#1F5C99"];cf.className="cfw";for(var z=0;z<22;z++){var s=document.createElement("i");s.style.cssText="--x:"+Math.round(Math.random()*280-140)+"px;--y:"+Math.round(-(70+Math.random()*150))+"px;--r:"+Math.round(Math.random()*720-360)+"deg;background:"+cl[z%4]+";animation-delay:"+(0.5+Math.random()*.2).toFixed(2)+"s";cf.appendChild(s)}$("modal").appendChild(cf)}
+ beep(660,990);buzz([30,40,60]);var lw=Object.keys(b.it).filter(function(k){return P[k]&&P[k].s<=P[k].m}).map(function(k){return P[k].n});if(lw.length)setTimeout(function(){toast("Stok menipis: "+lw.join(", "))},1400);
+ render()}
+function saldo(){var mt={Tunai:0,QR:0,Saldo:0},tt=0,dep=0;ts().forEach(function(s){mt[s.m]+=s.t;tt+=s.t});C.forEach(function(c){dep+=c.s||0});
+ var h='<div class="stat" style="grid-template-columns:1fr;margin-top:0"><div style="--k:0"><small>Penerimaan hari ini</small><b style="font-size:22px" data-n="'+tt+'" data-f="rp">'+rp(tt)+'</b></div></div>';
+ h+='<div class="card" style="margin-top:0"><b>Rincian metode pembayaran</b>'+[["Tunai",mt.Tunai],["QR code",mt.QR],["Saldo pelanggan",mt.Saldo]].map(function(x){return '<div class="row"><span>'+x[0]+'</span><b>'+rp(x[1])+'</b></div>'}).join("")+'</div>';
+ h+='<h2>Saldo pelanggan</h2><div class="card" style="margin-top:0">'+C.slice(1).map(function(c,j){return '<div class="row"><span style="display:flex;gap:10px;align-items:center"><i class="av" style="--b:var(--soft);--f:var(--pri)">'+ini(c.n)+'</i><span><b>'+c.n+'</b><br><small>'+rp(c.s)+'</small></span></span><span class="chips" style="margin:0"><button data-tu="'+(j+1)+'|50000">+50rb</button><button data-tu="'+(j+1)+'|100000">+100rb</button></span></div>'}).join("")+'</div>';
+ h+='<button class="btn sec" id="cadd" style="margin-top:0">Tambah pelanggan</button><p class="mute" style="font-size:12px">Saldo pelanggan adalah deposit prabayar yang dapat dipakai membayar di toko. Total tersimpan: '+rp(dep)+'.</p>';
+ if(!tops.length)h+='<h2>Riwayat isi saldo</h2><div class="card" style="margin-top:0">'+EM("Belum ada isi saldo. Ketuk +50rb atau +100rb di atas.","saldo")+'</div>';
+ if(tops.length)h+='<h2>Riwayat isi saldo</h2><div class="card" style="margin-top:0">'+tops.slice().reverse().map(function(x){return '<div class="row"><span>'+x.n+'</span><b>+'+rp(x.v)+'</b></div>'}).join("")+'</div>';
+ return h}
+function tabsOf(){return !me?[]:me.r=="kasir"?[]:["dasbor","kasir","produk","stok","laporan","pengguna"]}
+function go(t){if(tab==t||!me)return;var tabs=tabsOf(),m=$("main");dir=tabs.indexOf(t)>tabs.indexOf(tab)?1:-1;tab=t;nav();clearTimeout(goT);
+ var run=function(){m.classList.remove("leave");fresh=true;if(t=="laporan"&&!RM){m.className="";m.scrollTop=0;m.innerHTML=SKEL;goT=setTimeout(function(){if(tab=="laporan"&&me)render()},320)}else render()};
+ if(RM){run();return}
+ m.style.setProperty("--lx",(dir>0?-14:14)+"px");m.classList.add("leave");goT=setTimeout(run,160)}
+function nav(){var tabs=tabsOf(),key=me?me.r:"",nv=$("nav");
+ nv.style.display=tabs.length?"flex":"none";
+ if(navFor!==key){navFor=key;nv.style.setProperty("--n",tabs.length||1);
+  nv.innerHTML='<span class="ind"></span>'+tabs.map(function(t){return '<button data-t="'+t+'"><svg viewBox="0 0 24 24">'+ic[t]+'</svg>'+nm[t]+'</button>'}).join("");
+  [].forEach.call(nv.querySelectorAll("button"),function(b){b.onclick=function(){go(b.dataset.t)}})}
+ [].forEach.call(nv.querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.t==tab)});
+ nv.style.setProperty("--i",Math.max(0,tabs.indexOf(tab)))}
+function dasbor(){var td=ts(),tt=0,u=0,l=reo(),h="",agg={};td.forEach(function(s){tt+=s.t;u+=s.u});
+ if(!S.bk||Date.now()-S.bk>7*864e5)h+='<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+(S.bk?"Sudah lebih dari 7 hari sejak cadangan terakhir.":"Data belum pernah dicadangkan.")+'</span><button class="badge" id="bkn" style="cursor:pointer;padding:8px 12px">Cadangkan</button></div>';
+ h+=l.length?'<div class="warn"><b>'+l.length+' barang perlu dipesan</b> (stok minimum atau titik pesan ulang)</div>':'<div class="warn" style="background:var(--soft);color:var(--pri)">Semua stok aman.</div>';
+ h+='<div class="stat"><div style="--k:0"><small>Penjualan hari ini</small><b data-n="'+tt+'" data-f="rp">'+rp(tt)+'</b></div><div style="--k:1"><small>Transaksi</small><b data-n="'+td.length+'">'+td.length+'</b></div><div style="--k:2"><small>Estimasi untung</small><b data-n="'+u+'" data-f="rp">'+rp(u)+'</b></div><div style="--k:3"><small>Perlu dipesan</small><b data-n="'+l.length+'">'+l.length+'</b></div></div>';
+ h+='<div><b>Penjualan 7 hari terakhir</b>'+week7(new Date())+'</div>';
+ h+='<h2>Peringatan stok</h2><div class="card" style="margin-top:0">'+(l.length?l.map(function(p){return '<div class="row"><span><b>'+p.n+'</b><br><small>Stok '+p.s+' | titik pesan ulang '+rop(p)+'</small></span><span class="badge low">'+(p.s<=p.m?"Stok minimum":"Pesan ulang")+'</span></div>'}).join("")+'<button class="btn sec" data-go="stok">Catat pembelian</button>':EM("Tidak ada barang yang perlu dipesan.","stok"))+'</div>';
+ sales.filter(isM).forEach(function(s){s.d.forEach(function(d){agg[d.n]=(agg[d.n]||0)+d.q})});
+ var top=Object.keys(agg).sort(function(a,b){return agg[b]-agg[a]}).slice(0,5);
+ h+='<h2>Produk terlaris bulan ini</h2><div class="card" style="margin-top:0">'+(top.length?top.map(function(n,i){return '<div class="row"><span>'+(i+1)+'. '+n+'</span><b>'+agg[n]+'</b></div>'}).join(""):EM("Belum ada penjualan bulan ini.","laporan"))+'</div>';
+ return h}
+
+function render(){
+ var m=$("main"),out=$("out"),ph=document.querySelector(".phone"),was=ph.classList.contains("lgn"),hs=$("hs");
+ out.style.display=me?"block":"none";ph.classList.toggle("lgn",!me);$("acc").style.display=me?"":"none";
+ clearTimeout(rtm);
+ if(!me){navFor=null;nav();$("hi").textContent="Selamat datang";hs.classList.remove("on");m.className=fresh?"enter":"";m.innerHTML=login();$("go").onclick=lgo;if(U.length)lbind();document.querySelectorAll("[data-eye]").forEach(function(b){b.onclick=function(){var i=$(b.dataset.eye);i.type=i.type=="password"?"text":"password"}});$("lp").onkeydown=function(e){if(e.key=="Enter")lgo()};fresh=false;dir=0;return}
+ if(was){var hd=document.querySelector("header"),nv=$("nav");hd.classList.add("hin");nv.classList.add("nin");setTimeout(function(){hd.classList.remove("hin");nv.classList.remove("nin")},850)}
+ var wf=fresh,la=lastAdd;
+ $("hi").textContent="Halo, "+me.n;
+ var tt=0,td=ts();td.forEach(function(s){tt+=s.t});$("sn").textContent=S.name;
+ document.querySelectorAll("[data-n]").forEach(function(e){e._pv=+e.dataset.n});
+ setH(hs,'<div><small>Penjualan hari ini</small><br><b data-n="'+tt+'" data-f="rp">'+rp(tt)+'</b></div><div><small>Transaksi</small><br><b data-n="'+td.length+'">'+td.length+'</b></div>'+(me.r=="pemilik"?'<div><small>Perlu dipesan</small><br><b data-n="'+reo().length+'">'+reo().length+'</b></div>':""),false);hs.classList.add("on");
+ if(me.r=="kasir")tab="kasir";nav();
+ var html={dasbor:dasbor,kasir:kasir,produk:produk,stok:stok,saldo:saldo,laporan:laporan,pengguna:pengguna}[tab]();
+ if(wf){m.className="enter"+(dir>0?" dr":dir<0?" dl":"");m.scrollTop=0;m.innerHTML=html}
+ else{var st=m.scrollTop;m.className="";setH(m,html,true);m.scrollTop=st}
+ bind();
+ document.querySelectorAll("[data-n]").forEach(function(el){var to=+el.dataset.n,from=el.dataset.from!=null?+el.dataset.from:(el.dataset.k=="cart"?prevTot:(el._pv!=null?el._pv:(wf?0:to)));count(el,from,to)});
+ if(!$("modal").classList.contains("on"))P.forEach(function(p){delete p.ps});
+ if(!wf&&la>=0){var it=m.querySelector('.item[data-i="'+la+'"]'),cr=m.querySelector('[data-cr="'+la+'"]'),cn=it&&it.querySelector(".cnt");[it,cr,cn].forEach(function(e){if(e){e.style.animation="none";void e.offsetWidth;e.style.animation=""}})}
+ if(wf)rtm=setTimeout(function(){if(/enter/.test(m.className))m.className=""},1400);
+ prevTot=total();fresh=false;lastAdd=-1;dir=0;sv()}
+
+function keep(id,fn){var s=$(id);if(s)s.oninput=function(){var pos=s.selectionStart;fn(s.value);render();var n=$(id);n.focus();n.setSelectionRange(pos,pos)}}
+function on(sel,attr,fn){document.querySelectorAll(sel).forEach(function(b){b.onclick=function(){fn(b.dataset[attr])}})}
+function bind(){
+ $("main").onscroll=null;
+ keep("q",function(v){q=v});keep("pay",function(v){paid=v.replace(/\D/g,"")});
+ document.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var i=b.dataset.i,had=cart[i]||0;add(i);if((cart[i]||0)>had){fly(b);beep(880,0);buzz(8)}render()}});
+ on("[data-a]","a",function(i){var h=cart[i]||0;add(i);if((cart[i]||0)>h)beep(880,0);render()});
+ on("[data-m]","m",function(i){if(--cart[i]<1){delete cart[i];toast(P[i].n+" dihapus",{label:"Batalkan",fn:function(){cart[i]=1;lastAdd=+i;render()}})}render()});
+ on("[data-p]","p",function(v){paid=v;render()});on("[data-kf]","kf",function(v){kf=+v;render()});
+ on("[data-e]","e",function(i){pform(+i)});on("[data-r]","r",function(v){rng=v;render()});
+ document.querySelectorAll("[data-cr]").forEach(function(r){var sx=null,dx=0;r.style.touchAction="pan-y";
+  r.onpointerdown=function(e){if(e.target.closest("button"))return;sx=e.clientX;dx=0;r.style.transition="none";try{r.setPointerCapture(e.pointerId)}catch(er){}};
+  r.onpointermove=function(e){if(sx==null)return;dx=Math.min(0,e.clientX-sx);r.style.transform="translateX("+dx+"px)";r.style.opacity=Math.max(.2,1+dx/300)};
+  r.onpointerup=r.onpointercancel=function(){if(sx==null)return;sx=null;r.style.transition="transform .45s var(--spring),opacity .3s";
+   if(dx<-90){r.style.transform="translateX(-110%)";r.style.opacity=0;buzz(12);var k=r.dataset.cr,qv=cart[k];setTimeout(function(){delete cart[k];render();toast(P[k].n+" dihapus",{label:"Batalkan",fn:function(){cart[k]=qv;lastAdd=+k;render()}})},260)}else{r.style.transform="";r.style.opacity=""}}});
+ document.querySelectorAll(".bars div").forEach(function(b){b.onclick=function(){var s=b.classList.contains("sel");document.querySelectorAll(".bars div").forEach(function(o){o.classList.remove("sel")});if(!s){b.classList.add("sel");beep(660,0)}}});
+ var x;
+ var fb=$("fab");if(fb){fb.onclick=function(){$("cartc").scrollIntoView({behavior:"smooth",block:"center"})};var chk=function(){var c=$("cartc").getBoundingClientRect(),mr=$("main").getBoundingClientRect();fb.classList.toggle("hide",c.top<mr.bottom-70)};$("main").onscroll=chk;chk()}
+ if(x=$("scan"))x.onclick=scanM;if(x=$("tagih"))x.onclick=tagih;on("[data-pb]","pb",function(i){payM(pend[+i])});
+ on("[data-tu]","tu",function(v){var a=v.split("|"),c=C[+a[0]];c.s+=+a[1];tops.push({n:c.n,v:+a[1]});toast("Saldo "+c.n+" bertambah "+rp(+a[1]));render()});if(x=$("tambah"))x.onclick=function(){pform(-1)};
+ if(x=$("uadd"))x.onclick=uform;if(x=$("cadd"))x.onclick=cform;if(x=$("bk"))x.onclick=bkM;on("[data-ud]","ud",function(i){var u=U.splice(+i,1)[0];toast("Akun "+u.n+" dihapus",{label:"Batalkan",fn:function(){U.splice(+i,0,u);render()}});render()});if(x=$("pdf"))x.onclick=pdfSave;if(x=$("cpy"))x.onclick=function(){copyTxt(lapTxt().join("\n"))};
+ keep("qp",function(v){qp=v});bind2();if(x=$("qs"))x.onclick=qform;on("[data-ue]","ue",function(i){eform(+i)});if(x=$("kat"))x.onclick=katM;if(x=$("lt"))x.onchange=function(){S.lt=Math.max(0,+x.value||0);render()};if(x=$("bp"))x.onchange=function(){$("bh").value=P[+x.value].b};
+ if(x=$("bsave"))x.onclick=function(){if(!P.length){toast("Tambah produk terlebih dahulu");return}var i=+$("bp").value,j=+$("bj").value,h=+$("bh").value;if(!(j>0)){toast("Isi jumlah pembelian");return}
+  P[i].s+=j;P[i].b=h||P[i].b;var sn=$("bs").value.trim().replace(/[<>"]/g,"")||"Tanpa nama";if(sn!="Tanpa nama"&&!SP.some(function(x){return x.n==sn}))SP.push({n:sn,t:"",a:""});buys.push({n:P[i].n,j:j,h:h,s:sn,ts:Date.now(),tgl:$("bd").value||iso()});toast("Pembelian disimpan, stok bertambah");render()}}
+document.addEventListener("pointerdown",function(e){if(RM)return;var b=e.target.closest&&e.target.closest(".btn,.item");if(!b||b.disabled)return;var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,d=document.createElement("span");d.className="rip";d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";b.appendChild(d);setTimeout(function(){d.remove()},700)});
+var ICN={on:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>',off:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg>',moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>',sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>'};
+function isDark(){var a=document.documentElement.dataset.theme;return a=="dark"||(a!="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)}
+function icons(){$("snd").innerHTML=snd?ICN.on:ICN.off;$("thm").innerHTML=isDark()?ICN.sun:ICN.moon}
+$("snd").onclick=function(){snd=!snd;icons();toast(snd?"Suara aktif":"Suara mati");if(snd)beep(880,0)};
+$("thm").onclick=function(){document.documentElement.dataset.theme=isDark()?"light":"dark";icons()};
+icons();
+$("acc").onclick=function(){if(me)aform()};
+$("out").onclick=function(){try{localStorage.removeItem(SS)}catch(e){}me=null;cart={};paid="";q="";prevTot=0;fresh=true;dir=0;render()};
+(function(){var sp=$("sp"),pct=$("sp-pct"),bar=$("sp-bar"),lab=$("sp-lab"),done=false;
+ function finish(){if(done)return;done=true;sp.classList.add("out");render();setTimeout(function(){sp.remove()},1000)}
+ sp.onclick=function(){bar.style.width="100%";pct.textContent="100%";finish()};
+ function run(){var D=RM?600:2200,t0=null;function f(t){if(done)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/D),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,v=Math.round(e*100);bar.style.width=v+"%";pct.textContent=v+"%";if(p<1)requestAnimationFrame(f);else{lab.textContent="Siap digunakan";setTimeout(finish,450)}}requestAnimationFrame(f)}
+ setTimeout(function(){sp.classList.add("s1")},60);
+ setTimeout(function(){sp.classList.add("s2");run()},RM?100:1100);
+})();
+</script>
+<script>if("serviceWorker"in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+TOKO KELONTONG - VERSI APLIKASI (PWA)
+
+Isi paket: index.html, manifest.webmanifest, sw.js, folder icons/
+
+CARA PASANG
+1. Unggah SEMUA file & folder ini ke hosting HTTPS (mis. InfinityFree, GitHub Pages, Netlify) dalam satu folder.
+   PWA hanya bisa dipasang dari alamat https:// (atau localhost), bukan dari file lokal.
+2. Android (Chrome): buka alamatnya, tekan tombol "Pasang di layar utama" di halaman login,
+   atau menu titik tiga > Instal aplikasi.
+3. iPhone (Safari): tombol Bagikan > Tambah ke Layar Utama.
+4. Setelah terpasang, aplikasi bisa dibuka offline. Data tersimpan di perangkat masing-masing,
+   jadi gunakan menu Pengguna > Cadangkan data secara berkala.
+
+LOGIN
+- Tab Pemilik: akun pemilik. Tab Kasir: akun kasir.
+- Kasir bisa daftar sendiri lewat tab Kasir > "Daftar sebagai kasir", atau dibuatkan pemilik di menu Pengguna.
+
+Mau jadi APK Android? Masukkan alamat https aplikasi ini ke pwabuilder.com.
